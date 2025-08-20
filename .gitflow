@@ -1,0 +1,30 @@
+# Git Flow Configuration for Seele Resource Management System
+# This file defines the branch naming conventions and workflow settings
+
+[gitflow "branch"]
+    master = main
+    develop = develop
+
+[gitflow "prefix"]
+    feature = feature/
+    bugfix = bugfix/
+    release = release/
+    hotfix = hotfix/
+    support = support/
+
+[gitflow "origin"]
+    origin = origin
+
+[gitflow "hooks"]
+    pre-flow-feature-start = scripts/hooks/pre-feature-start.sh
+    post-flow-feature-start = scripts/hooks/post-feature-start.sh
+    pre-flow-feature-finish = scripts/hooks/pre-feature-finish.sh
+    post-flow-feature-finish = scripts/hooks/post-feature-finish.sh
+    pre-flow-release-start = scripts/hooks/pre-release-start.sh
+    post-flow-release-start = scripts/hooks/post-release-start.sh
+    pre-flow-release-finish = scripts/hooks/pre-release-finish.sh
+    post-flow-release-finish = scripts/hooks/post-release-finish.sh
+    pre-flow-hotfix-start = scripts/hooks/pre-hotfix-start.sh
+    post-flow-hotfix-start = scripts/hooks/post-hotfix-start.sh
+    pre-flow-hotfix-finish = scripts/hooks/pre-hotfix-finish.sh
+    post-flow-hotfix-finish = scripts/hooks/post-hotfix-finish.sh

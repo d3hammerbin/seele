@@ -1,0 +1,39 @@
+- Super Administrator
+Usuario: TLJ13119
+Password: Rmr16776.
+DN's:
+CN=AdminSoportePrueba,OU=prueba2,OU=DevPruebas,OU=Tlajomulco,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+CN=AdministradorPrueba,OU=prueba1,OU=DevPruebas,OU=Tlajomulco,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+CN=Administradores,OU=Gupos,OU=Desarrollo,OU=Tlajomulco,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+CN=Administrators,CN=Builtin,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+CN=DesarrolloPrueba,OU=prueba1,OU=DevPruebas,OU=Tlajomulco,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+CN=SoportePrueba,OU=prueba1,OU=DevPruebas,OU=Tlajomulco,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+CN=SoportePruebaSoporte,OU=prueba2,OU=DevPruebas,OU=Tlajomulco,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+CN=desarrolloSoportePrueba,OU=prueba2,OU=DevPruebas,OU=Tlajomulco,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+- Admisnistrador
+Usuario: TLJ0511
+Password: Rmr16776.
+DN's:
+CN=AdminSoportePrueba,OU=prueba2,OU=DevPruebas,OU=Tlajomulco,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+CN=AdministradorPrueba,OU=prueba1,OU=DevPruebas,OU=Tlajomulco,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+CN=Administradores,OU=Gupos,OU=Desarrollo,OU=Tlajomulco,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+CN=DesarrolloPrueba,OU=prueba1,OU=DevPruebas,OU=Tlajomulco,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+CN=SoportePrueba,OU=prueba1,OU=DevPruebas,OU=Tlajomulco,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+CN=SoportePruebaSoporte,OU=prueba2,OU=DevPruebas,OU=Tlajomulco,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+CN=desarrolloSoportePrueba,OU=prueba2,OU=DevPruebas,OU=Tlajomulco,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+- Deshabilitado
+Usuario: Deshabilitado
+Passwird: Des2061
+DN's:
+Sin DN's
+- Usuario comun
+Usuario: UserNormal
+Password: Rmr16776.
+DN's:
+Sin DN's
+- Soporte
+Usuario: TLJSOPORTE
+Password: Rmr16776.
+DN's:
+CN=SoportePrueba,OU=prueba1,OU=DevPruebas,OU=Tlajomulco,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+CN=SoportePruebaSoporte,OU=prueba2,OU=DevPruebas,OU=Tlajomulco,DC=municipio,DC=tlajomulco,DC=gob,DC=mx

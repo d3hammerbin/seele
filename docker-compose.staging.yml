@@ -1,0 +1,152 @@
+version: '3.8'
+
+services:
+  database:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME:-seele_staging}
+      POSTGRES_USER: ${DATABASE_USER:-seele_user}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_HOST_AUTH_METHOD: md5
+    volumes:
+      - postgres_data_staging:/var/lib/postgresql/data
+      - ./docker/database/init:/docker-entrypoint-initdb.d
+    ports:
+      - "5433:5432"
+    networks:
+      - seele-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-seele_user} -d ${DATABASE_NAME:-seele_staging}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  cache:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
+    volumes:
+      - redis_data_staging:/data
+      - ./docker/redis/redis.conf:/usr/local/etc/redis/redis.conf
+    ports:
+      - "6380:6379"
+    networks:
+      - seele-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    image: ${REGISTRY:-ghcr.io}/${IMAGE_NAME:-seele}/backend:${IMAGE_TAG:-develop}
+    environment:
+      - ENVIRONMENT=staging
+      - DATABASE_URL=postgresql://${DATABASE_USER:-seele_user}:${DATABASE_PASSWORD}@database:5432/${DATABASE_NAME:-seele_staging}
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@cache:6379
+      - SECRET_KEY=${SECRET_KEY}
+      - LDAP_SERVER=${LDAP_SERVER}
+      - LDAP_BASE_DN=${LDAP_BASE_DN}
+      - LDAP_BIND_DN=${LDAP_BIND_DN}
+      - LDAP_BIND_PASSWORD=${LDAP_BIND_PASSWORD}
+      - APP_DOMAIN=${APP_DOMAIN:-staging.seele.example.com}
+      - CORS_ORIGINS=${CORS_ORIGINS:-https://staging.seele.example.com}
+      - LOG_LEVEL=INFO
+      - SENTRY_DSN=${SENTRY_DSN}
+    ports:
+      - "8001:8000"
+    networks:
+      - seele-network
+    depends_on:
+      database:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    volumes:
+      - backend_uploads_staging:/app/uploads
+      - backend_logs_staging:/app/logs
+
+  frontend:
+    image: ${REGISTRY:-ghcr.io}/${IMAGE_NAME:-seele}/frontend:${IMAGE_TAG:-develop}
+    environment:
+      - VITE_API_URL=https://api-staging.seele.example.com
+      - VITE_APP_TITLE=Seele - Staging
+      - VITE_ENVIRONMENT=staging
+    ports:
+      - "3001:80"
+    networks:
+      - seele-network
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # Monitoring services for staging
+  prometheus:
+    image: prom/prometheus:latest
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=7d'
+      - '--web.enable-lifecycle'
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data_staging:/prometheus
+    ports:
+      - "9091:9090"
+    networks:
+      - seele-network
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_SERVER_DOMAIN=grafana-staging.seele.example.com
+      - GF_SERVER_ROOT_URL=https://grafana-staging.seele.example.com
+    volumes:
+      - grafana_data_staging:/var/lib/grafana
+      - ./monitoring/grafana-dashboard.json:/etc/grafana/provisioning/dashboards/dashboard.json
+    ports:
+      - "3002:3000"
+    networks:
+      - seele-network
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  postgres_data_staging:
+    driver: local
+  redis_data_staging:
+    driver: local
+  backend_uploads_staging:
+    driver: local
+  backend_logs_staging:
+    driver: local
+  prometheus_data_staging:
+    driver: local
+  grafana_data_staging:
+    driver: local
+
+networks:
+  seele-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

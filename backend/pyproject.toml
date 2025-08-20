@@ -1,0 +1,41 @@
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--verbose",
+    "--tb=short",
+    "--cov=app",
+    "--cov-report=term-missing",
+    "--cov-report=html:htmlcov",
+    "--cov-report=xml:coverage.xml",
+    "--cov-fail-under=80",
+    "--asyncio-mode=auto",
+    "--disable-warnings",
+    "-p", "no:cacheprovider"
+]
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "e2e: End-to-end tests",
+    "slow: Slow running tests",
+    "auth: Authentication related tests",
+    "database: Database related tests",
+    "api: API endpoint tests",
+    "services: Service layer tests",
+    "models: Model tests",
+    "security: Security related tests",
+    "performance: Performance tests",
+    "smoke: Smoke tests for basic functionality"
+]
+asyncio_mode = "auto"
+log_cli = true
+log_cli_level = "INFO"
+
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"

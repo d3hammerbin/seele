@@ -1,0 +1,3921 @@
+Quiero crear un sistema para la gestión de recursos, el sistema debe de contar con un sistema de administración de usuarios, estos se conectarán mediante ldap ya que contamos con un dominio configurado ya con usuarios activos y divididos en ciertas categorías con grupos muy específicos.
+
+Stack tecnologico:
+    Backend: FastAPI + asyncpg + SQLAlchemy
+    Frontend: React + Redux + Tailwind CSS (La aplicacion sera una aplicacion SPA - Single Page Application)
+    Database: PostgreSQL
+    Orquestación: Docker + Docker Compose
+
+Docker y Orquestación:
+    - Containerización completa de todos los servicios
+    - Orquestación con Docker Compose para desarrollo y producción
+    - Imágenes optimizadas multi-stage para reducir tamaño
+    - Health checks para todos los servicios
+    - Restart policies configuradas
+    - Redes internas para comunicación segura entre servicios
+    
+    Servicios Docker:
+        1. **backend** (FastAPI)
+            - Imagen base: python:3.11-slim
+            - Multi-stage build para optimización
+            - Usuario no-root para seguridad
+            - Health check en /api/v1/health
+            - Variables de entorno desde .env
+            - Volumen para logs persistentes
+        
+        2. **frontend** (React)
+            - Imagen base: node:18-alpine para build y serve
+            - Servidor de desarrollo integrado para servir archivos estáticos
+            - Build optimizado con Vite/Create React App
+            - Compresión y optimización automática
+            - Health check en /health
+            - Assets estáticos servidos directamente desde el contenedor
+        
+        3. **database** (PostgreSQL)
+            - Imagen oficial: postgres:15-alpine
+            - Volumen persistente para datos
+            - Configuración de performance optimizada
+            - Scripts de inicialización automática
+            - Backup automático configurado
+        
+        4. **cache** (Redis)
+            - Imagen oficial: redis:7-alpine
+            - Configuración de persistencia RDB + AOF
+            - Límites de memoria configurados
+            - Health check con redis-cli ping
+    
+    Configuración docker-compose.yml:
+        - Redes separadas: frontend, backend, database
+        - Volúmenes nombrados para persistencia
+        - Secrets para credenciales sensibles
+        - Profiles para diferentes entornos (dev, prod)
+        - Dependencias entre servicios configuradas
+        - Límites de recursos (CPU, memoria)
+    
+    Configuración de desarrollo:
+        - Hot reload para backend y frontend
+        - Volúmenes bind para código fuente
+        - Puertos expuestos para debugging
+        - Variables de desarrollo
+    
+    Configuración de producción:
+        - Imágenes optimizadas sin herramientas de desarrollo
+        - Secrets externos para credenciales
+        - Health checks más estrictos
+        - Logging centralizado
+        - Restart policies automáticas
+    
+    Scripts de gestión:
+        - build.sh: Construcción de imágenes
+        - deploy.sh: Despliegue automatizado
+        - backup.sh: Backup de base de datos
+        - logs.sh: Visualización de logs
+        - health-check.sh: Verificación de servicios
+
+Estrategia de Testing:
+    - Testing automatizado en múltiples niveles
+    - Cobertura mínima del 80% para código crítico
+    - Tests ejecutados en CI/CD pipeline
+    - Datos de prueba aislados y reproducibles
+    
+    Backend Testing (Python/FastAPI):
+        1. **Unit Tests** (pytest)
+            - Tests de modelos de datos (Pydantic)
+            - Tests de servicios y lógica de negocio
+            - Tests de utilidades y helpers
+            - Mocking de dependencias externas (LDAP, Redis, DB)
+            - Fixtures para datos de prueba
+            - Parametrized tests para múltiples escenarios
+        
+        2. **Integration Tests** (pytest + TestClient)
+            - Tests de endpoints API completos
+            - Tests de autenticación LDAP
+            - Tests de integración con PostgreSQL
+            - Tests de integración con Redis
+            - Tests de middleware y validaciones
+            - Tests de rate limiting
+        
+        3. **Database Tests**
+            - Tests de migraciones Alembic
+            - Tests de modelos SQLAlchemy
+            - Tests de queries complejas
+            - Tests de triggers y constraints
+            - Tests de performance de queries
+        
+        4. **Security Tests**
+            - Tests de autorización RBAC
+            - Tests de validación de entrada
+            - Tests de rate limiting
+            - Tests de inyección SQL (negativos)
+            - Tests de JWT token validation
+    
+    Frontend Testing (React/JavaScript):
+        1. **Unit Tests** (Jest + React Testing Library)
+            - Tests de componentes individuales
+            - Tests de hooks personalizados
+            - Tests de utilidades y helpers
+            - Tests de Redux reducers y actions
+            - Tests de servicios API
+        
+        2. **Integration Tests**
+            - Tests de flujos de usuario completos
+            - Tests de integración con API backend
+            - Tests de navegación entre páginas
+            - Tests de formularios complejos
+            - Tests de manejo de errores
+        
+        3. **Component Tests** (Storybook)
+            - Documentación visual de componentes
+            - Tests de diferentes estados de componentes
+            - Tests de responsive design
+            - Tests de accesibilidad básica
+    
+    End-to-End Testing (Playwright):
+        - Tests de flujos críticos de usuario
+        - Tests de autenticación LDAP completa
+        - Tests de gestión de servidores
+        - Tests de administración de usuarios
+        - Tests cross-browser (Chrome, Firefox, Safari)
+        - Tests de responsive design
+        - Tests de performance básica
+    
+    Performance Testing:
+        - Load testing con Locust (Python)
+        - Tests de stress en endpoints críticos
+        - Tests de concurrencia en Redis
+        - Tests de performance de queries DB
+        - Monitoring de métricas durante tests
+    
+    Configuración de Testing:
+        - Base de datos de testing separada
+        - Redis instance para testing
+        - Mock LDAP server para tests
+        - Docker compose para testing environment
+        - Parallel test execution
+        - Test data factories y fixtures
+        - Cleanup automático post-tests
+    
+    Herramientas y Librerías:
+        Backend:
+            - pytest: Framework principal
+            - pytest-asyncio: Tests asíncronos
+            - pytest-cov: Cobertura de código
+            - factory-boy: Test data factories
+            - httpx: Cliente HTTP para tests
+            - pytest-mock: Mocking avanzado
+        
+        Frontend:
+            - Jest: Test runner
+            - React Testing Library: Testing de componentes
+            - MSW: Mock Service Worker para API mocking
+            - Storybook: Component documentation y testing
+        
+        E2E:
+            - Playwright: Automation framework
+            - Docker: Entorno aislado para E2E
+        
+        Performance:
+             - Locust: Load testing
+             - pytest-benchmark: Micro-benchmarks
+
+Logging y Monitoreo:
+    - Sistema de logging estructurado y centralizado
+    - Monitoreo de métricas de aplicación y sistema
+    - Alertas automáticas para eventos críticos
+    - Dashboards para visualización de métricas
+    
+    Configuración de Logging:
+        1. **Structured Logging** (JSON format)
+            - Timestamp con timezone UTC
+            - Request ID para trazabilidad
+            - User ID para auditoría
+            - Log levels: DEBUG, INFO, WARNING, ERROR, CRITICAL
+            - Contexto adicional (IP, User-Agent, etc.)
+        
+        2. **Log Categories**:
+            - **Application Logs**: Lógica de negocio, errores de aplicación
+            - **Security Logs**: Intentos de login, cambios de permisos, accesos denegados
+            - **Audit Logs**: Cambios en datos críticos (usuarios, servidores, configuraciones)
+            - **Performance Logs**: Tiempos de respuesta, queries lentas
+            - **System Logs**: Errores de sistema, conexiones DB/Redis
+        
+        3. **Log Rotation y Retention**:
+            - Rotación diaria para logs de aplicación
+            - Retención de 30 días para logs normales
+            - Retención de 1 año para logs de auditoría
+            - Compresión automática de logs antiguos
+            - Backup de logs críticos
+    
+    Backend Logging (Python):
+        - **Loguru**: Librería principal de logging
+        - **Correlation ID**: Tracking de requests across services
+        - **Middleware de logging**: Log automático de requests/responses
+        - **Error tracking**: Captura automática de excepciones
+        - **Performance logging**: Métricas de tiempo de ejecución
+        
+        Configuración:
+            - Log format JSON estructurado
+            - Diferentes handlers por environment
+            - Filtros por log level
+            - Sanitización de datos sensibles
+    
+    Frontend Logging (React):
+        - **Console logging** para desarrollo
+        - **Remote logging** para producción
+        - **Error boundary** para captura de errores React
+        - **User action tracking**: Clicks, navegación, formularios
+        - **Performance metrics**: Load times, render times
+    
+    Monitoreo de Métricas:
+        1. **Application Metrics**:
+            - Request rate (requests/second)
+            - Response time percentiles (p50, p95, p99)
+            - Error rate por endpoint
+            - Active users concurrentes
+            - Database connection pool usage
+            - Redis hit/miss ratio
+        
+        2. **System Metrics**:
+            - CPU usage por container
+            - Memory usage y garbage collection
+            - Disk I/O y storage usage
+            - Network I/O
+            - Database performance (query time, locks)
+        
+        3. **Business Metrics**:
+            - Número de logins exitosos/fallidos
+            - Usuarios activos por día/semana/mes
+            - Operaciones por tipo (CRUD servers, users)
+            - Tiempo promedio de sesión
+    
+    Health Checks:
+        - **Liveness probes**: Verificar que la aplicación está corriendo
+        - **Readiness probes**: Verificar que la aplicación puede recibir tráfico
+        - **Dependency checks**: Estado de DB, Redis, LDAP
+        - **Custom health endpoints**: /api/v1/health con detalles
+    
+    Alerting:
+        1. **Critical Alerts** (Inmediatas):
+            - Aplicación down o no responde
+            - Error rate > 5%
+            - Response time > 5 segundos
+            - Database connection failures
+            - Disk space < 10%
+        
+        2. **Warning Alerts** (15 minutos):
+            - Error rate > 1%
+            - Response time > 2 segundos
+            - Memory usage > 80%
+            - CPU usage > 80%
+            - Redis memory > 90%
+        
+        3. **Info Alerts** (1 hora):
+            - Unusual traffic patterns
+            - High number of failed logins
+            - Long-running queries
+    
+    Herramientas de Monitoreo:
+        - **Prometheus**: Recolección de métricas
+        - **Grafana**: Dashboards y visualización
+        - **AlertManager**: Gestión de alertas
+        - **Jaeger**: Distributed tracing (opcional)
+        - **ELK Stack**: Elasticsearch, Logstash, Kibana para logs
+    
+    Dashboards:
+        1. **Application Dashboard**:
+            - Request rate y response times
+            - Error rates por endpoint
+            - Active users
+            - Top endpoints por uso
+        
+        2. **Infrastructure Dashboard**:
+            - CPU, Memory, Disk usage
+            - Network I/O
+            - Container health status
+            - Database performance
+        
+        3. **Security Dashboard**:
+            - Failed login attempts
+            - Rate limiting triggers
+             - Suspicious activity patterns
+             - Audit log summary
+
+Estrategia de Versionado y Releases:
+    - Semantic Versioning (SemVer) para todas las releases
+    - Git Flow como estrategia de branching
+    - Releases automatizadas con CI/CD
+    - Changelog automático generado
+    - Rollback strategy para deployments
+    
+    Semantic Versioning (MAJOR.MINOR.PATCH):
+        - **MAJOR**: Cambios incompatibles en API
+        - **MINOR**: Nueva funcionalidad compatible hacia atrás
+        - **PATCH**: Bug fixes compatibles hacia atrás
+        - **Pre-release**: alpha, beta, rc (release candidate)
+        
+        Ejemplos:
+            - v1.0.0: Primera release estable
+            - v1.1.0: Nueva funcionalidad (ej: nuevo endpoint)
+            - v1.1.1: Bug fix
+            - v2.0.0: Breaking change (ej: cambio en estructura API)
+            - v1.2.0-beta.1: Pre-release beta
+    
+    Git Flow Strategy:
+        1. **Branches principales**:
+            - **main**: Código de producción estable
+            - **develop**: Integración de nuevas features
+        
+        2. **Branches de soporte**:
+            - **feature/**: Nuevas funcionalidades
+            - **release/**: Preparación de releases
+            - **hotfix/**: Fixes urgentes para producción
+            - **bugfix/**: Fixes para develop
+        
+        3. **Naming conventions**:
+            - feature/SEELE-123-add-user-management
+            - release/v1.2.0
+            - hotfix/v1.1.2-fix-auth-bug
+            - bugfix/fix-pagination-error
+    
+    Release Process:
+        1. **Feature Development**:
+            - Crear feature branch desde develop
+            - Implementar funcionalidad con tests
+            - Code review y merge a develop
+        
+        2. **Release Preparation**:
+            - Crear release branch desde develop
+            - Actualizar version numbers
+            - Ejecutar tests completos
+            - Generar changelog
+            - Bug fixes menores si es necesario
+        
+        3. **Release Deployment**:
+            - Merge release branch a main
+            - Tag con version number
+            - Deploy automático a producción
+            - Merge back a develop
+        
+        4. **Hotfix Process**:
+            - Crear hotfix branch desde main
+            - Fix crítico con tests
+            - Merge a main y develop
+            - Deploy inmediato
+    
+    Changelog Management:
+        - **Keep a Changelog** format
+        - Generación automática desde commits
+        - Categorías: Added, Changed, Deprecated, Removed, Fixed, Security
+        - Links a issues y pull requests
+        
+        Estructura:
+            ```
+            # Changelog
+            
+            ## [1.2.0] - 2024-01-15
+            ### Added
+            - Nueva funcionalidad de gestión de usuarios
+            - Endpoint para exportar configuraciones
+            
+            ### Changed
+            - Mejorado performance de queries de servidores
+            
+            ### Fixed
+            - Corregido bug en paginación
+            ```
+    
+    Version Management:
+        1. **Backend (Python)**:
+            - Version en pyproject.toml
+            - __version__ en __init__.py
+            - API version en headers
+        
+        2. **Frontend (React)**:
+            - Version en package.json
+            - Build version en environment
+            - Version display en UI
+        
+        3. **Database**:
+            - Alembic migration versions
+            - Schema version tracking
+        
+        4. **Docker**:
+            - Image tags con version numbers
+            - Latest tag para última stable
+    
+    Deployment Strategy:
+        1. **Environments**:
+            - **development**: Feature branches, auto-deploy
+            - **staging**: Release candidates, manual testing
+            - **production**: Stable releases, controlled deployment
+        
+        2. **Deployment Types**:
+            - **Blue-Green**: Zero downtime deployments
+            - **Rolling**: Gradual replacement of instances
+            - **Canary**: Partial traffic to new version
+        
+        3. **Rollback Strategy**:
+            - Automated rollback triggers
+            - Database migration rollbacks
+            - Quick rollback to previous Docker images
+            - Health check validation post-deployment
+    
+    Release Automation:
+        - **GitLab CI/CD o GitHub Actions** para integración y despliegue continuo
+        - **Conventional Commits** para changelog automático
+        - **Release Please** para version bumping
+        - **Docker Hub** para image registry
+        
+        Automated Steps:
+            1. Tests execution (unit, integration, e2e)
+            2. Security scanning
+            3. Build Docker images
+            4. Deploy to staging
+            5. Run smoke tests
+            6. Deploy to production
+            7. Health checks validation
+            8. Notification to team
+    
+    Monitoring Post-Release:
+        - Error rate monitoring
+        - Performance regression detection
+        - User feedback collection
+         - Rollback triggers automáticos
+         - Success metrics tracking
+
+Pipeline CI/CD y Despliegue:
+    - Integración continua con GitLab CI/CD o GitHub Actions
+    - Despliegue automatizado multi-ambiente
+    - Quality gates y security scanning
+    - Rollback automático en caso de fallos
+    - Notificaciones y reporting
+    
+    CI Pipeline (Continuous Integration):
+        1. **Trigger Events**:
+            - Push a cualquier branch
+            - Pull Request creation/update
+            - Scheduled runs (nightly builds)
+            - Manual trigger
+        
+        2. **Build Matrix**:
+            - Multiple Python versions (3.10, 3.11)
+            - Multiple Node.js versions (18, 20)
+            - Multiple OS (Ubuntu, Windows)
+            - Database versions (PostgreSQL 14, 15)
+        
+        3. **CI Steps**:
+            a. **Code Quality**:
+                - Linting (flake8, eslint)
+                - Code formatting (black, prettier)
+                - Type checking (mypy, TypeScript)
+                - Security scanning (bandit, npm audit)
+            
+            b. **Testing**:
+                - Unit tests con coverage
+                - Integration tests
+                - Security tests
+                - Performance benchmarks
+            
+            c. **Build & Package**:
+                - Docker image building
+                - Frontend bundle optimization
+                - Dependency vulnerability scan
+                - Image security scanning
+    
+    CD Pipeline (Continuous Deployment):
+        1. **Environment Strategy**:
+            - **Development**: Auto-deploy desde develop branch
+            - **Staging**: Auto-deploy desde release branches
+            - **Production**: Manual approval desde main branch
+        
+        2. **Deployment Steps**:
+            a. **Pre-deployment**:
+                - Health check de ambiente target
+                - Database backup (producción)
+                - Traffic routing preparation
+            
+            b. **Deployment**:
+                - Blue-green deployment
+                - Database migrations
+                - Configuration updates
+                - Service restart orchestration
+            
+            c. **Post-deployment**:
+                - Health checks validation
+                - Smoke tests execution
+                - Performance monitoring
+                - Rollback si falla validación
+    
+    CI/CD Pipelines (GitLab CI/CD o GitHub Actions):
+        1. **ci.yml** (Continuous Integration):
+            ```yaml
+            name: CI Pipeline
+            on: [push, pull_request]
+            
+            jobs:
+              test-backend:
+                runs-on: ubuntu-latest
+                services:
+                  postgres: ...
+                  redis: ...
+                steps:
+                  - checkout
+                  - setup python
+                  - install dependencies
+                  - run linting
+                  - run tests
+                  - upload coverage
+              
+              test-frontend:
+                runs-on: ubuntu-latest
+                steps:
+                  - checkout
+                  - setup node
+                  - install dependencies
+                  - run linting
+                  - run tests
+                  - build production
+            ```
+        
+        2. **deploy.yml** (Continuous Deployment):
+            ```yaml
+            name: Deploy Pipeline
+            on:
+              push:
+                branches: [main, develop]
+            
+            jobs:
+              deploy:
+                runs-on: ubuntu-latest
+                environment: production
+                steps:
+                  - checkout
+                  - build docker images
+                  - security scan
+                  - deploy to environment
+                  - run health checks
+            ```
+        
+        3. **release.yml** (Release Management):
+            - Automated version bumping
+            - Changelog generation
+            - GitLab/GitHub release creation automática
+            - Docker image tagging
+    
+    Quality Gates:
+        1. **Code Quality Gates**:
+            - Test coverage > 80%
+            - No critical security vulnerabilities
+            - No linting errors
+            - Performance benchmarks pass
+        
+        2. **Security Gates**:
+            - Dependency vulnerability scan
+            - Container image security scan
+            - SAST (Static Application Security Testing)
+            - License compliance check
+        
+        3. **Performance Gates**:
+            - Build time < 10 minutes
+            - Bundle size within limits
+            - API response time benchmarks
+    
+    Deployment Environments:
+        1. **Development Environment**:
+            - Auto-deploy desde develop
+            - Datos de prueba sintéticos
+            - Debug mode habilitado
+            - Logs verbosos
+        
+        2. **Staging Environment**:
+            - Réplica de producción
+            - Datos anonimizados de producción
+            - Performance testing
+            - User acceptance testing
+        
+        3. **Production Environment**:
+            - High availability setup
+            - Load balancing
+            - Monitoring completo
+            - Backup automático
+    
+    Rollback Strategy:
+        1. **Automated Rollback Triggers**:
+            - Health check failures
+            - Error rate > 5%
+            - Response time > threshold
+            - Critical alerts
+        
+        2. **Rollback Process**:
+            - Traffic routing to previous version
+            - Database migration rollback
+            - Configuration revert
+            - Service restart
+        
+        3. **Manual Rollback**:
+            - One-click rollback button
+            - Rollback to specific version
+            - Partial rollback (specific services)
+    
+    Monitoring & Alerting:
+        - **Deployment notifications**: Slack, email
+        - **Success/failure reporting**: Dashboard
+        - **Performance monitoring**: Post-deployment
+        - **Error tracking**: Real-time alerts
+    
+    Security & Compliance:
+        - **Secrets management**: GitLab CI/CD Variables, GitHub Secrets, Vault
+        - **Access control**: RBAC para deployments
+        - **Audit logging**: Deployment history
+         - **Compliance checks**: Automated validation
+
+Sistema de Autorización y Permisos (RBAC):
+    - Role-Based Access Control (RBAC) granular
+    - Permisos a nivel de recurso y operación
+    - Herencia de roles y permisos
+    - Validación en tiempo real
+    - Auditoría completa de accesos
+    
+    Estructura de Roles:
+        1. **Super Admin**:
+            - Acceso completo al sistema
+            - Gestión de usuarios y roles
+            - Configuración del sistema
+            - Acceso a logs y auditoría
+        
+        2. **Admin**:
+            - Gestión de servidores
+            - Gestión de usuarios (excepto otros admins)
+            - Configuración de aplicación
+            - Visualización de logs
+        
+        3. **Operator**:
+            - Operaciones en servidores asignados
+            - Visualización de configuraciones
+            - Acceso limitado a logs
+        
+        4. **Viewer**:
+            - Solo lectura de servidores asignados
+            - Visualización de configuraciones básicas
+    
+    Permisos Granulares:
+        1. **Usuarios (users)**:
+            - users:read - Listar y ver usuarios
+            - users:create - Crear nuevos usuarios (solo desde LDAP)
+            - users:update - Modificar usuarios existentes
+            - users:delete - Soft-delete usuarios (marcar como eliminado)
+            - users:manage_roles - Asignar/remover roles
+            - users:approve - Aprobar usuarios pendientes
+            - users:block - Bloquear/desbloquear usuarios
+        
+        2. **Servidores (servers)**:
+            - servers:read - Listar y ver servidores
+            - servers:create - Crear nuevos servidores
+            - servers:update - Modificar servidores
+            - servers:delete - Soft-delete servidores (marcar como eliminado)
+            - servers:manage_access - Gestionar acceso a servidores
+        
+        3. **Configuraciones (configurations)**:
+            - config:read - Ver configuraciones
+            - config:update - Modificar configuraciones
+            - config:system - Configuraciones del sistema
+            - config:application - Configuraciones de aplicación
+        
+        4. **Auditoría (audit)**:
+            - audit:read - Ver logs de auditoría
+            - audit:export - Exportar logs
+            - audit:system - Ver logs del sistema
+        
+        5. **Administración (admin)**:
+            - admin:users - Administración completa de usuarios
+            - admin:system - Administración del sistema
+            - admin:roles - Gestión de roles y permisos
+    
+    Matriz de Permisos por Rol:
+        **Super Admin**:
+            - Todos los permisos disponibles
+            - Sin restricciones de recursos
+        
+        **Admin**:
+            - users:* (excepto otros admins/super admins)
+            - servers:*
+            - config:read, config:update, config:application
+            - audit:read, audit:export
+        
+        **Operator**:
+            - users:read (solo su perfil)
+            - servers:read, servers:update (solo asignados)
+            - config:read
+            - audit:read (solo sus acciones)
+        
+        **Viewer**:
+            - users:read (solo su perfil)
+            - servers:read (solo asignados)
+            - config:read (básico)
+    
+    Control de Acceso a Recursos:
+        1. **Servidores**:
+            - Asignación directa usuario-servidor
+            - Herencia por rol
+            - Restricciones por grupo LDAP
+        
+        2. **Usuarios**:
+            - Los usuarios solo pueden ver/editar su perfil
+            - Admins pueden gestionar usuarios de menor nivel
+            - Super Admins pueden gestionar todos
+        
+        3. **Configuraciones**:
+            - Configuraciones del sistema: Solo Super Admin
+            - Configuraciones de aplicación: Admin y Super Admin
+            - Configuraciones personales: Usuario propietario
+    
+    Implementación de Autorización:
+        1. **Middleware de Autorización**:
+            ```python
+            @require_permission("servers:read")
+            async def get_servers(current_user: User):
+                # Filtrar servidores según acceso del usuario
+                accessible_servers = filter_by_user_access(current_user)
+                return accessible_servers
+            ```
+        
+        2. **Decoradores de Permisos**:
+            - @require_permission(permission)
+            - @require_role(role)
+            - @require_resource_access(resource_type, resource_id)
+        
+        3. **Validación en Frontend**:
+            ```javascript
+            const canEditServer = usePermission('servers:update', serverId);
+            const canDeleteUser = usePermission('users:delete', userId);
+            ```
+    
+    Herencia y Jerarquía:
+        1. **Jerarquía de Roles**:
+            Super Admin > Admin > Operator > Viewer
+        
+        2. **Herencia de Permisos**:
+            - Roles superiores heredan permisos de inferiores
+            - Permisos adicionales por rol específico
+            - Override de permisos específicos
+        
+        3. **Asignación Múltiple**:
+            - Un usuario puede tener múltiples roles
+            - Permisos se combinan (unión)
+            - Restricciones se aplican (intersección)
+    
+    Validación y Enforcement:
+        1. **Backend Validation**:
+            - Validación en cada endpoint
+            - Filtrado automático de recursos
+            - Logging de intentos de acceso
+        
+        2. **Frontend Enforcement**:
+            - Ocultación de elementos no autorizados
+            - Validación antes de llamadas API
+            - Redirección automática si no autorizado
+        
+        3. **Database Level**:
+            - Row Level Security (RLS) en PostgreSQL
+            - Políticas de acceso por usuario
+            - Filtros automáticos en queries
+    
+    Auditoría de Permisos:
+        1. **Logging de Accesos**:
+            - Todos los intentos de acceso (exitosos y fallidos)
+            - Cambios en permisos y roles
+            - Escalación de privilegios
+        
+        2. **Reportes de Acceso**:
+            - Usuarios por recurso
+            - Recursos por usuario
+            - Actividad por período
+            - Accesos anómalos
+        
+        3. **Alertas de Seguridad**:
+            - Intentos de acceso no autorizado
+             - Cambios en permisos críticos
+             - Patrones de acceso sospechosos
+
+Flujo de Autenticación LDAP y Gestión de Usuarios:
+    - Autenticación centralizada con Active Directory/LDAP
+    - Creación automática de usuarios en primera autenticación
+    - Sincronización de datos de usuario desde LDAP
+    - Gestión de sesiones con JWT y Refresh Tokens
+    - Proceso de aprobación para nuevos usuarios
+    
+    Configuración LDAP:
+        1. **Conexión LDAP**:
+            - Servidor: leo.municipio.tlajomulco.gob.mx:389
+            - SSL/TLS: false (deshabilitado)
+            - Base DN: dc=municipio,dc=tlajomulco,dc=gob,dc=mx
+            - Bind Format: MUNICIPIO\{username}
+            - Start TLS: false
+            - Debug: true
+            - Timeout: 30 segundos
+            - Pool de conexiones: 5-20 conexiones
+        
+        2. **Mapeo de Atributos**:
+            - username: sAMAccountName
+            - email: mail
+            - first_name: givenName
+            - last_name: sn
+            - display_name: displayName
+            - department: department
+            - title: title
+            - manager: manager
+            - groups: memberOf
+        
+        3. **Filtros de Búsqueda**:
+            - Usuario: (&(objectClass=user)(sAMAccountName={username}))
+            - Grupos: (&(objectClass=group)(member={user_dn}))
+            - Usuarios activos: (&(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))
+    
+    Proceso de Autenticación:
+        1. **Login Request**:
+            ```
+            POST /api/v1/auth/login
+            {
+                "username": "john.doe",
+                "password": "user_password"
+            }
+            ```
+        
+        2. **Validación LDAP**:
+            a. Conectar al servidor LDAP
+            b. Buscar usuario por sAMAccountName
+            c. Verificar que el usuario existe y está activo
+            d. Intentar bind con credenciales del usuario
+            e. Si bind exitoso, obtener atributos del usuario
+            f. Obtener grupos/roles del usuario
+        
+        3. **Creación/Actualización de Usuario Local**:
+            ```python
+            async def sync_user_from_ldap(ldap_user_data):
+                user = await get_user_by_username(ldap_user_data['username'])
+                
+                if not user:
+                    # Primera vez - crear usuario
+                    user = await create_user({
+                        'username': ldap_user_data['username'],
+                        'email': ldap_user_data['email'],
+                        'first_name': ldap_user_data['first_name'],
+                        'last_name': ldap_user_data['last_name'],
+                        'is_pending': True,  # Requiere aprobación
+                        'is_active': False,
+                        'first_login': datetime.utcnow()
+                    })
+                else:
+                    # Actualizar datos existentes
+                    await update_user(user.id, {
+                        'email': ldap_user_data['email'],
+                        'first_name': ldap_user_data['first_name'],
+                        'last_name': ldap_user_data['last_name'],
+                        'last_login': datetime.utcnow()
+                    })
+                
+                return user
+            ```
+        
+        4. **Generación de Tokens**:
+            ```python
+            # Solo si usuario está aprobado (is_pending=False)
+            if not user.is_pending and user.is_active:
+                access_token = create_access_token({
+                    'user_id': user.id,
+                    'username': user.username,
+                    'roles': user.roles,
+                    'exp': datetime.utcnow() + timedelta(minutes=15)
+                })
+                
+                refresh_token = create_refresh_token({
+                    'user_id': user.id,
+                    'exp': datetime.utcnow() + timedelta(days=7)
+                })
+                
+                # Guardar refresh token en Redis
+                await redis.setex(
+                    f"refresh_token:{user.id}",
+                    timedelta(days=7),
+                    refresh_token
+                )
+            ```
+    
+    Estados de Usuario y Flujo de Autenticación Mejorado:
+        1. **Nuevo Usuario (is_pending=True)**:
+            - Usuario creado automáticamente desde LDAP
+            - No puede acceder a la aplicación
+            - Requiere aprobación de administrador
+            - Notificación automática a administradores
+            - Respuesta de login: {"status": "pending_approval", "message": "Su cuenta está pendiente de aprobación por un administrador"}
+        
+        2. **Usuario Aprobado (is_pending=False, is_active=True)**:
+            - Puede autenticarse y acceder
+            - Roles asignados por administrador
+            - Acceso según permisos de rol
+            - Validación adicional de email y teléfono requerida
+        
+        3. **Usuario Bloqueado (is_blocked=True)**:
+            - No puede autenticarse
+            - Tokens existentes invalidados inmediatamente
+            - Requiere desbloqueo manual por administrador
+            - Respuesta de login: {"status": "blocked", "message": "Su cuenta ha sido bloqueada. Contacte al administrador"}
+            - Log de seguridad: intento de acceso de usuario bloqueado
+        
+        4. **Usuario Inactivo (is_active=False)**:
+            - Cuenta deshabilitada temporalmente
+            - Puede ser reactivada por administrador
+            - Respuesta de login: {"status": "inactive", "message": "Su cuenta está inactiva. Contacte al administrador"}
+            
+        5. **Validaciones de Autenticación Mejoradas**:
+            ```python
+            async def enhanced_login_validation(user, ldap_auth_success):
+                # 1. Verificar autenticación LDAP exitosa
+                if not ldap_auth_success:
+                    return {"status": "invalid_credentials", "message": "Credenciales inválidas"}
+                
+                # 2. Verificar si usuario está bloqueado
+                if user.is_blocked:
+                    await log_security_event("blocked_user_login_attempt", user.id)
+                    return {"status": "blocked", "message": "Su cuenta ha sido bloqueada. Contacte al administrador"}
+                
+                # 3. Verificar si usuario está inactivo
+                if not user.is_active:
+                    return {"status": "inactive", "message": "Su cuenta está inactiva. Contacte al administrador"}
+                
+                # 4. Verificar si usuario está pendiente de aprobación
+                if user.is_pending:
+                    await notify_admins_pending_user(user)
+                    return {"status": "pending_approval", "message": "Su cuenta está pendiente de aprobación por un administrador"}
+                
+                # 5. Verificar datos obligatorios (email y teléfono)
+                if not user.email or not user.phone:
+                    return {"status": "missing_data", "message": "Debe completar su información de contacto", "required_fields": ["email", "phone"]}
+                
+                # 6. Usuario válido - generar tokens
+                return await generate_auth_tokens(user)
+            ```
+            
+    Usuarios de Prueba LDAP:
+        **Super Administrador**: TLJ13119 (Password: Rmr16776.)
+            - DN Distintivo: CN=Administrators,CN=Builtin,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+            - Primer usuario logueado será automáticamente Super Administrador
+            - Acceso completo a todas las funcionalidades
+            
+        **Administrador**: TLJ0511 (Password: Rmr16776.)
+            - Sin DN de CN=Administrators,CN=Builtin
+            - Permisos de administración estándar
+            - Puede gestionar usuarios y servidores
+            
+        **Soporte**: TLJSOPORTE (Password: Rmr16776.)
+            - Permisos limitados de soporte técnico
+            - Acceso de solo lectura a logs y monitoreo
+            
+        **Usuario Normal**: UserNormal (Password: Rmr16776.)
+            - Permisos básicos de usuario
+            - Acceso limitado según asignaciones
+            
+        **Usuario Deshabilitado**: Deshabilitado (Password: Des2061)
+            - Usuario para pruebas de bloqueo/deshabilitación
+            - No debe poder autenticarse
+            
+    Detección de Super Administrador:
+        - Verificar presencia del DN: CN=Administrators,CN=Builtin,DC=municipio,DC=tlajomulco,DC=gob,DC=mx
+        - El primer usuario logueado será automáticamente Super Administrador
+        - Solo usuarios con este DN específico tendrán permisos de Super Admin
+        - Formato de conexión: MUNICIPIO\{username}
+        
+    Código de Referencia para Autenticación LDAP:
+        ```python
+        async def authenticate(self, username: str, password: str) -> Optional[User]:
+            """Autenticar un usuario contra LDAP."""
+            try:
+                # Intentar autenticar directamente con el formato MUNICIPIO\username
+                bind_user = f"MUNICIPIO\\{username}"
+                
+                conn = Connection(
+                    self.server,
+                    user=bind_user,
+                    password=password,
+                    auto_bind=True
+                )
+                
+                if not conn.bound:
+                    return None
+                
+                # Obtener toda la información disponible del usuario
+                user_info = await self._get_user_info_with_connection(conn, username)
+                
+                # Log detallado de toda la información del usuario
+                self.logger.info(f"=== INFORMACIÓN COMPLETA DEL USUARIO {username} ===")
+                self.logger.info(f"DN: {user_info.get('distinguishedName', 'N/A')}")
+                self.logger.info(f"Display Name: {user_info.get('displayName', 'N/A')}")
+                self.logger.info(f"sAMAccountName: {user_info.get('sAMAccountName', 'N/A')}")
+                self.logger.info(f"Email: {user_info.get('mail', 'N/A')}")
+                self.logger.info(f"Grupos ({len(user_info.get('memberOf', []))}):")
+                for group in user_info.get('memberOf', []):
+                    self.logger.info(f"  - {group}")
+                self.logger.info(f"================================================")
+                
+                # Verificar si es Super Administrador
+                is_super_admin = any(
+                    "CN=Administrators,CN=Builtin,DC=municipio,DC=tlajomulco,DC=gob,DC=mx" in group
+                    for group in user_info.get('memberOf', [])
+                )
+                
+                # Crear entidad User con la información obtenida
+                user = User(
+                    username=user_info.get('sAMAccountName', username),
+                    email=self._extract_email(user_info.get('mail')),
+                    full_name=self._extract_display_name(user_info.get('displayName'), username),
+                    ldap_dn=user_info.get('distinguishedName', f'CN={username},OU=Users,{self.base_dn}'),
+                    groups=self._convert_ldap_groups(user_info.get('memberOf', [])),
+                    is_active=True,
+                    is_ldap_enabled=True,
+                    is_super_admin=is_super_admin
+                )
+                
+                conn.unbind()
+                return user
+                
+            except LDAPException as e:
+                error_msg = str(e).lower()
+                
+                if "invalidcredentials" in error_msg or "automatic bind not successful" in error_msg:
+                    if username.lower() == "deshabilitado":
+                        self.logger.warning(f"Usuario '{username}' está deshabilitado")
+                        raise ValueError("USUARIO_DESHABILITADO")
+                    else:
+                        self.logger.error(f"Error de autenticación LDAP para usuario {username}: {e}")
+                        raise ValueError("CREDENCIALES_INVALIDAS")
+                elif "useraccountcontrol" in error_msg or "account disabled" in error_msg:
+                    self.logger.warning(f"Usuario '{username}' está deshabilitado en LDAP")
+                    raise ValueError("USUARIO_DESHABILITADO_LDAP")
+                else:
+                    self.logger.error(f"Error de autenticación LDAP para usuario {username}: {e}")
+                    raise ValueError("ERROR_LDAP_GENERAL")
+        ```
+    
+    Proceso de Aprobación:
+        1. **Notificación Automática**:
+            ```python
+            async def notify_new_user_pending(user):
+                admins = await get_users_with_permission('users:approve')
+                
+                for admin in admins:
+                    await send_notification(admin, {
+                        'type': 'new_user_pending',
+                        'message': f'Nuevo usuario {user.username} requiere aprobación',
+                        'user_id': user.id,
+                        'action_url': f'/admin/users/{user.id}/approve'
+                    })
+            ```
+        
+        2. **Aprobación por Administrador**:
+            ```
+            POST /api/v1/admin/users/{user_id}/approve
+            {
+                "roles": ["operator"],
+                "server_access": ["server-1", "server-2"]
+            }
+            ```
+        
+        3. **Notificación al Usuario**:
+            - Email de bienvenida
+            - Instrucciones de acceso
+            - Información sobre roles asignados
+    
+    Gestión de Sesiones:
+        1. **Access Token (JWT)**:
+            - Duración: 15 minutos
+            - Contiene: user_id, username, roles, permissions
+            - Firmado con RS256
+            - Validación en cada request
+        
+        2. **Refresh Token**:
+            - Duración: 7 días
+            - Almacenado en Redis
+            - Rotación automática en cada uso
+            - Invalidación en logout
+        
+        3. **Renovación de Token**:
+            ```
+            POST /api/v1/auth/refresh
+            {
+                "refresh_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
+            }
+            
+            Response:
+            {
+                "access_token": "new_access_token",
+                "refresh_token": "new_refresh_token",
+                "expires_in": 900
+            }
+            ```
+    
+    Sincronización Periódica:
+        1. **Sincronización Automática**:
+            - Ejecutar cada 6 horas
+            - Actualizar datos de usuarios existentes
+            - Detectar usuarios deshabilitados en LDAP
+            - Sincronizar cambios en grupos/roles
+        
+        2. **Detección de Cambios**:
+            ```python
+            async def sync_ldap_users():
+                ldap_users = await get_all_ldap_users()
+                local_users = await get_all_local_users()
+                
+                for ldap_user in ldap_users:
+                    local_user = find_local_user(ldap_user['username'])
+                    
+                    if local_user:
+                        # Actualizar si hay cambios
+                        if has_changes(local_user, ldap_user):
+                            await update_user_from_ldap(local_user, ldap_user)
+                    
+                # Detectar usuarios eliminados de LDAP
+                for local_user in local_users:
+                    if not find_ldap_user(local_user.username):
+                        await deactivate_user(local_user)
+            ```
+    
+    Manejo de Errores:
+        1. **LDAP No Disponible**:
+            - Fallback a autenticación local (solo usuarios existentes)
+            - Cache de credenciales por tiempo limitado
+            - Notificación a administradores
+        
+        2. **Credenciales Inválidas**:
+            - Rate limiting por IP y usuario
+            - Logging de intentos fallidos
+            - Bloqueo temporal después de X intentos
+        
+        3. **Usuario No Encontrado**:
+            - Verificar en LDAP primero
+             - Mensaje genérico para evitar enumeración
+             - Logging para análisis de seguridad
+
+Documentación README.md:
+    - Documentación completa del proyecto
+    - Badges de estado y calidad
+    - Instrucciones de instalación y configuración
+    - Guías de desarrollo y contribución
+    - Documentación de API
+    
+    Estructura del README.md:
+        ```markdown
+        # SEELE - Sistema de Gestión de Servidores
+        
+        <!-- GitLab Badges -->
+        [![GitLab Build Status](https://gitlab.com/company/seele/badges/main/pipeline.svg)](https://gitlab.com/company/seele/-/pipelines)
+         [![GitLab Coverage](https://gitlab.com/company/seele/badges/main/coverage.svg)](https://gitlab.com/company/seele/-/graphs/main/charts)
+        
+        <!-- GitHub Badges (alternativo) -->
+        [![GitHub Build Status](https://github.com/company/seele/workflows/CI/badge.svg)](https://github.com/company/seele/actions)
+         [![GitHub Coverage](https://codecov.io/gh/company/seele/branch/main/graph/badge.svg)](https://codecov.io/gh/company/seele)
+        
+        <!-- Badges comunes -->
+         [![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=seele&metric=security_rating)](https://sonarcloud.io/dashboard?id=seele)
+         [![Maintainability](https://api.codeclimate.com/v1/badges/seele/maintainability)](https://codeclimate.com/github/company/seele/maintainability)
+        [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+        [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+        [![React 18](https://img.shields.io/badge/react-18.0+-61dafb.svg)](https://reactjs.org/)
+        [![Docker](https://img.shields.io/badge/docker-ready-blue.svg)](https://www.docker.com/)
+        
+        ## 📋 Descripción
+        
+        SEELE es un sistema web moderno para la gestión centralizada de servidores empresariales. Proporciona una interfaz intuitiva para administrar servidores, usuarios y configuraciones con autenticación LDAP integrada y control de acceso basado en roles (RBAC).
+        
+        ### ✨ Características Principales
+        
+        - 🔐 **Autenticación LDAP/Active Directory** - Integración completa con sistemas corporativos
+        - 👥 **Control de Acceso RBAC** - Gestión granular de permisos y roles
+        - 🖥️ **Gestión de Servidores** - CRUD completo con paginación y filtros
+        - 📊 **Dashboard Interactivo** - Métricas y estadísticas en tiempo real
+        - 🔍 **Auditoría Completa** - Logging y trazabilidad de todas las acciones
+        - 🚀 **API RESTful** - Documentación completa con OpenAPI/Swagger
+        - 📱 **Responsive Design** - Interfaz adaptable a dispositivos móviles
+        - 🐳 **Containerizado** - Despliegue fácil con Docker y Docker Compose
+        
+        ## 🏗️ Arquitectura
+        
+        ### Stack Tecnológico
+        
+        **Backend:**
+        - FastAPI (Python 3.11+)
+        - PostgreSQL 15
+        - Redis 7
+        - SQLAlchemy + Alembic
+        - Pydantic para validación
+        
+        **Frontend:**
+        - React 18 + TypeScript
+        - Redux Toolkit
+        - Tailwind CSS
+        - Axios para HTTP
+        
+        **DevOps:**
+        - Docker + Docker Compose
+        - GitLab CI/CD o GitHub Actions
+        - Prometheus + Grafana
+        - ELK Stack para logging
+        
+        ### Diagrama de Arquitectura
+         
+         ```
+         ┌─────────────┐                    ┌─────────────┐
+         │   Frontend  │────────────────────│   Backend   │
+         │   (React)   │                    │  (FastAPI)  │
+         └─────────────┘                    └─────────────┘
+                                                       │
+                            ┌─────────────┐    ┌─────────────┐
+                            │    Redis    │────│ PostgreSQL  │
+                            │   (Cache)   │    │ (Database)  │
+                            └─────────────┘    └─────────────┘
+                                                       │
+                                               ┌─────────────┐
+                                               │    LDAP     │
+                                               │ (Auth/Users)│
+                                               └─────────────┘
+         ```
+         
+         **Nota**: El reverse proxy se maneja a nivel de infraestructura externa, no como parte de la aplicación.
+        
+        ## 🚀 Inicio Rápido
+        
+        ### Prerrequisitos
+        
+        - Docker 20.10+
+        - Docker Compose 2.0+
+        - Git
+        
+        ### Instalación
+        
+        1. **Clonar el repositorio:**
+           ```bash
+           # GitLab
+           git clone https://gitlab.com/company/seele.git
+           # o GitHub
+           git clone https://github.com/company/seele.git
+           cd seele
+           ```
+        
+        2. **Configurar variables de entorno:**
+           ```bash
+           cp .env.example .env
+           # Editar .env con tus configuraciones
+           ```
+        
+        3. **Iniciar servicios:**
+           ```bash
+           docker-compose up -d
+           ```
+        
+        4. **Ejecutar migraciones:**
+           ```bash
+           docker-compose exec backend alembic upgrade head
+           ```
+        
+        5. **Acceder a la aplicación:**
+           - Frontend: http://localhost:3000
+           - API Docs: http://localhost:8000/docs
+           - Grafana: http://localhost:3001
+        
+        ## 📖 Documentación
+        
+        ### Configuración
+        
+        #### Variables de Entorno
+        
+        | Variable | Descripción | Ejemplo |
+        |----------|-------------|----------|
+        | `DATABASE_URL` | URL de PostgreSQL | `postgresql://user:pass@localhost/seele` |
+        | `REDIS_URL` | URL de Redis | `redis://localhost:6379/0` |
+        | `LDAP_SERVER` | Servidor LDAP | `ldap://dc.company.com:389` |
+        | `JWT_SECRET_KEY` | Clave secreta JWT | `your-secret-key` |
+        | `ENVIRONMENT` | Entorno de ejecución | `development/production` |
+        
+        #### Configuración LDAP
+        
+        ```yaml
+        ldap:
+          server: "ldap://domain-controller.company.com:389"
+          base_dn: "dc=company,dc=com"
+          bind_dn: "cn=service-account,ou=service-accounts,dc=company,dc=com"
+          bind_password: "service-account-password"
+          user_search_base: "ou=users,dc=company,dc=com"
+          group_search_base: "ou=groups,dc=company,dc=com"
+        ```
+        
+        ### API Documentation
+        
+        La documentación completa de la API está disponible en:
+        - **Swagger UI**: http://localhost:8000/docs
+        - **ReDoc**: http://localhost:8000/redoc
+        - **OpenAPI JSON**: http://localhost:8000/openapi.json
+        
+        #### Endpoints Principales
+        
+        | Método | Endpoint | Descripción |
+        |--------|----------|-------------|
+        | POST | `/api/v1/auth/login` | Autenticación LDAP |
+        | GET | `/api/v1/servers` | Listar servidores |
+        | POST | `/api/v1/servers` | Crear servidor |
+        | GET | `/api/v1/users` | Listar usuarios |
+        | PUT | `/api/v1/users/{id}/approve` | Aprobar usuario |
+        
+        ## 🛠️ Desarrollo
+        
+        ### Configuración del Entorno de Desarrollo
+        
+        1. **Backend (Python):**
+           ```bash
+           cd backend
+           python -m venv venv
+           source venv/bin/activate  # Windows: venv\Scripts\activate
+           pip install -r requirements-dev.txt
+           ```
+        
+        2. **Frontend (Node.js):**
+           ```bash
+           cd frontend
+           npm install
+           npm start
+           ```
+        
+        ### Ejecutar Tests
+        
+        ```bash
+        # Backend tests
+        docker-compose exec backend pytest
+        
+        # Frontend tests
+        docker-compose exec frontend npm test
+        
+        # E2E tests
+        docker-compose exec e2e npx playwright test
+        ```
+        
+        ### Code Quality
+        
+        ```bash
+        # Linting
+        docker-compose exec backend flake8 .
+        docker-compose exec frontend npm run lint
+        
+        # Formatting
+        docker-compose exec backend black .
+        docker-compose exec frontend npm run format
+        
+        # Type checking
+        docker-compose exec backend mypy .
+        docker-compose exec frontend npm run type-check
+        ```
+        
+        ## 🔒 Seguridad
+        
+        ### Características de Seguridad
+        
+        - ✅ Autenticación LDAP/AD
+        - ✅ JWT con refresh tokens
+        - ✅ Rate limiting
+        - ✅ CORS configurado
+        - ✅ Validación de entrada
+        - ✅ Prevención de inyección SQL
+        - ✅ Headers de seguridad
+        - ✅ Auditoría completa
+        
+        ### Reportar Vulnerabilidades
+        
+        Para reportar vulnerabilidades de seguridad, envía un email a security@company.com
+        
+        ## 📊 Monitoreo
+        
+        ### Métricas Disponibles
+        
+        - **Application Metrics**: Request rate, response time, error rate
+        - **System Metrics**: CPU, memoria, disco, red
+        - **Business Metrics**: Usuarios activos, operaciones por tipo
+        
+        ### Dashboards
+        
+        - **Grafana**: http://localhost:3001 (admin/admin)
+        - **Prometheus**: http://localhost:9090
+        
+        ## 🤝 Contribución
+        
+        ### Proceso de Contribución
+        
+        1. Fork el repositorio
+        2. Crear feature branch (`git checkout -b feature/nueva-funcionalidad`)
+        3. Commit cambios (`git commit -am 'Agregar nueva funcionalidad'`)
+        4. Push al branch (`git push origin feature/nueva-funcionalidad`)
+        5. Crear Pull Request
+        
+        ### Convenciones
+        
+        - **Commits**: Usar [Conventional Commits](https://www.conventionalcommits.org/)
+        - **Branches**: `feature/`, `bugfix/`, `hotfix/`
+        - **Code Style**: Black para Python, Prettier para JavaScript
+        - **Tests**: Cobertura mínima del 80%
+        
+        ## 📝 Changelog
+        
+        Ver [CHANGELOG.md](CHANGELOG.md) para detalles de versiones.
+        
+        ## 📄 Licencia
+        
+        Este proyecto está licenciado bajo la Licencia MIT - ver [LICENSE](LICENSE) para detalles.
+        
+        ## 👥 Equipo
+        
+        - **Tech Lead**: [@tech-lead](https://gitlab.com/tech-lead) | [@tech-lead](https://github.com/tech-lead)
+        - **Backend**: [@backend-dev](https://gitlab.com/backend-dev) | [@backend-dev](https://github.com/backend-dev)
+        - **Frontend**: [@frontend-dev](https://gitlab.com/frontend-dev) | [@frontend-dev](https://github.com/frontend-dev)
+        - **DevOps**: [@devops-engineer](https://gitlab.com/devops-engineer) | [@devops-engineer](https://github.com/devops-engineer)
+         
+         ## 📞 Soporte
+         
+         - **Issues**: [GitLab Issues](https://gitlab.com/company/seele/-/issues) | [GitHub Issues](https://github.com/company/seele/issues)
+        - **Pull/Merge Requests**: [GitLab MR](https://gitlab.com/company/seele/-/merge_requests) | [GitHub PR](https://github.com/company/seele/pulls)
+        - **Email**: support@company.com
+        
+        ---
+        
+        **SEELE** - Sistema de Gestión de Servidores Empresariales
+        ```
+           Autenticación: LDAP y JWT Con Refresh Token
+
+Soft-Delete Implementation:
+    - Política de eliminación suave para todos los recursos
+    - Preservación de datos para auditoría y recuperación
+    - Implementación consistente en toda la aplicación
+    
+    Campos de Soft-Delete:
+        - **deleted_at**: TIMESTAMP NULL - Fecha/hora de eliminación
+        - **deleted_by**: UUID NULL REFERENCES users(id) - Usuario que eliminó
+        - **is_deleted**: BOOLEAN DEFAULT FALSE - Flag de eliminación
+        
+    Implementación por Entidad:
+        1. **Usuarios**:
+           - Soft-delete únicamente, nunca eliminación física
+           - Mantener historial de auditoría
+           - Desactivar automáticamente al eliminar
+           - Preservar relaciones con servidores y roles
+           
+        2. **Servidores**:
+           - Soft-delete con preservación de configuraciones
+           - Mantener logs de acceso históricos
+           - Desactivar conexiones automáticamente
+           - Preservar relaciones con usuarios
+           
+        3. **Roles y Permisos**:
+           - Soft-delete con validación de dependencias
+           - No eliminar si hay usuarios activos asignados
+           - Mantener historial de asignaciones
+           
+        4. **Logs de Auditoría**:
+           - NUNCA eliminar, solo archivado por fecha
+           - Retención configurable (por defecto 7 años)
+           - Compresión automática de logs antiguos
+    
+    Consultas con Soft-Delete:
+        - **Filtros por defecto**: WHERE deleted_at IS NULL
+        - **Incluir eliminados**: WHERE deleted_at IS NOT NULL
+        - **Todos los registros**: Sin filtro de deleted_at
+        
+    API Endpoints:
+        - **DELETE /api/v1/users/{id}**: Soft-delete usuario
+        - **DELETE /api/v1/servers/{id}**: Soft-delete servidor
+        - **POST /api/v1/users/{id}/restore**: Restaurar usuario
+        - **POST /api/v1/servers/{id}/restore**: Restaurar servidor
+        - **GET /api/v1/users/deleted**: Listar usuarios eliminados
+        - **GET /api/v1/servers/deleted**: Listar servidores eliminados
+        
+    Validaciones:
+        - Solo Super Admin puede restaurar elementos eliminados
+        - Validar dependencias antes de soft-delete
+        - Confirmar eliminación para recursos críticos
+        - Logging obligatorio de todas las eliminaciones
+        
+    Frontend:
+        - Confirmación doble para eliminaciones
+        - Indicadores visuales para elementos eliminados
+        - Filtros para mostrar/ocultar elementos eliminados
+        - Opciones de restauración para administradores
+    Caché: Redis
+
+Arquitectura:
+    Clean Architecture
+
+Extras:
+    - Documentación: Swagger UI para la API
+    - Pruebas: pytest para pruebas unitarias y de integración
+    - Para el tema se base de datos, backend y frontend hay que tener en cuenta que se tiene que utilizar Time Zone America/Mexico_City
+    - Para el archivo README.md hay que agregar badges de estado de los tests y de la calidad del código asi como de las versiones de las tecnologias que utilizamos.
+    - Para todos los temas relacionados con devolver listados de items hay que considerar que utilizaremos paginacion del tipo lazy loading.
+
+Comenzaremos por definirla estructura del proyecto:
+/:
+    - En el directorio raiz crearemos los archivos de configuracion del docker-compose.yml
+    - Archivo README.md (Si este ya existe lo actualizaremos)
+    - Archivo CHANGELOG.md
+    - Otros.. (Por definir)
+
+scripts/:
+    - version_manager.py (Este script se encargara de gestionar las versiones del sistema Major, Minor, Patch) este script tiene que actualizar el meta.json del backend, el meta.json del frontend, el badget de version del archivo README.md.
+
+backend/:
+    - Aqui generaremos nuestro backend
+    - Recordar que para el backend utilizaremos FastAPI, asyncpg y SQLAlchemy
+    - Usaremos Clean Architecture
+    - Generaremos las pruebas unitarias y de integración
+    - requeriremos los siguientes EndPints:
+## 📚 Documentación Completa de la API
+
+### Endpoints de Autenticación
+
+#### POST /api/v1/auth/login
+**Descripción**: Autenticación de usuario mediante LDAP
+**Códigos de Respuesta**:
+- `200 OK`: Login exitoso, devuelve tokens JWT
+- `400 Bad Request`: Datos de entrada inválidos
+- `401 Unauthorized`: Credenciales incorrectas
+- `403 Forbidden`: Usuario bloqueado o pendiente de aprobación
+- `429 Too Many Requests`: Demasiados intentos de login
+- `500 Internal Server Error`: Error del servidor
+
+**Request Body**:
+```json
+{
+  "username": "string",
+  "password": "string"
+}
+```
+
+**Response Success (200)**:
+```json
+{
+  "access_token": "string",
+  "refresh_token": "string",
+  "token_type": "bearer",
+  "expires_in": 1800,
+  "user": {
+    "id": "uuid",
+    "username": "string",
+    "full_name": "string",
+    "email": "string",
+    "is_pending": false,
+    "requires_contact_info": false
+  }
+}
+```
+
+#### POST /api/v1/auth/logout
+**Descripción**: Cerrar sesión del usuario
+**Códigos de Respuesta**:
+- `200 OK`: Logout exitoso
+- `401 Unauthorized`: Token inválido
+
+#### POST /api/v1/auth/refresh
+**Descripción**: Renovar token de acceso
+**Códigos de Respuesta**:
+- `200 OK`: Token renovado exitosamente
+- `401 Unauthorized`: Refresh token inválido o expirado
+- `429 Too Many Requests`: Demasiadas solicitudes de refresh
+
+#### GET /api/v1/auth/me
+**Descripción**: Obtener información del usuario actual
+**Códigos de Respuesta**:
+- `200 OK`: Información del usuario
+- `401 Unauthorized`: Token inválido
+
+### Endpoints del Dashboard
+
+#### GET /api/v1/dashboard
+**Descripción**: Obtener estadísticas y métricas del dashboard
+**Códigos de Respuesta**:
+- `200 OK`: Datos del dashboard
+- `401 Unauthorized`: Token inválido
+- `403 Forbidden`: Sin permisos para ver dashboard
+
+**Response (200)**:
+```json
+{
+  "total_servers": 25,
+  "active_servers": 23,
+  "inactive_servers": 2,
+  "total_users": 15,
+  "pending_users": 3,
+  "recent_activities": [],
+  "system_health": {
+    "database": "healthy",
+    "redis": "healthy",
+    "ldap": "healthy"
+  }
+}
+```
+
+### Endpoints de Servidores
+
+#### GET /api/v1/servers
+**Descripción**: Listar servidores con paginación
+**Parámetros de Query**:
+- `limit`: Límite de servidores (Default: 10, Max: 100)
+- `offset`: Offset para paginación (Default: 0)
+- `status`: Filtrar por estado (active, inactive, maintenance)
+- `environment`: Filtrar por entorno (production, staging, development)
+- `search`: Búsqueda por nombre o hostname
+
+**Códigos de Respuesta**:
+- `200 OK`: Lista de servidores
+- `400 Bad Request`: Parámetros inválidos
+- `401 Unauthorized`: Token inválido
+- `403 Forbidden`: Sin permisos para listar servidores
+
+**Response (200)**:
+```json
+{
+  "data": [
+    {
+      "id": "uuid",
+      "name": "string",
+      "hostname": "string",
+      "ip_address": "string",
+      "status": "active",
+      "environment": "production",
+      "created_at": "2024-01-01T00:00:00Z"
+    }
+  ],
+  "pagination": {
+    "total": 100,
+    "limit": 10,
+    "offset": 0,
+    "has_next": true
+  }
+}
+```
+
+#### POST /api/v1/servers
+**Descripción**: Crear nuevo servidor
+**Códigos de Respuesta**:
+- `201 Created`: Servidor creado exitosamente
+- `400 Bad Request`: Datos inválidos
+- `401 Unauthorized`: Token inválido
+- `403 Forbidden`: Sin permisos para crear servidores
+- `409 Conflict`: Hostname ya existe
+
+#### GET /api/v1/servers/{id}
+**Descripción**: Obtener detalles de un servidor
+**Códigos de Respuesta**:
+- `200 OK`: Detalles del servidor
+- `401 Unauthorized`: Token inválido
+- `403 Forbidden`: Sin permisos
+- `404 Not Found`: Servidor no encontrado
+
+#### PUT /api/v1/servers/{id}
+**Descripción**: Actualizar servidor
+**Códigos de Respuesta**:
+- `200 OK`: Servidor actualizado
+- `400 Bad Request`: Datos inválidos
+- `401 Unauthorized`: Token inválido
+- `403 Forbidden`: Sin permisos
+- `404 Not Found`: Servidor no encontrado
+- `409 Conflict`: Hostname ya existe
+
+#### DELETE /api/v1/servers/{id}
+**Descripción**: Soft-delete de servidor
+**Códigos de Respuesta**:
+- `200 OK`: Servidor eliminado (soft-delete)
+- `401 Unauthorized`: Token inválido
+- `403 Forbidden`: Sin permisos
+- `404 Not Found`: Servidor no encontrado
+
+### Endpoints de Usuarios
+
+#### GET /api/v1/users
+**Descripción**: Listar usuarios con paginación
+**Parámetros de Query**:
+- `limit`: Límite de usuarios (Default: 10, Max: 100)
+- `offset`: Offset para paginación (Default: 0)
+- `cursor`: Cursor para paginación eficiente (opcional)
+- `sort_by`: Campo para ordenamiento (Default: created_at)
+- `sort_order`: Orden asc/desc (Default: desc)
+- `status`: Filtrar por estado (pending, active, blocked)
+- `search`: Búsqueda por nombre o username
+
+**Códigos de Respuesta**:
+- `200 OK`: Lista de usuarios
+- `400 Bad Request`: Parámetros inválidos
+- `401 Unauthorized`: Token inválido
+- `403 Forbidden`: Sin permisos para listar usuarios
+
+#### PUT /api/v1/users/{id}/approve
+**Descripción**: Aprobar usuario pendiente
+**Códigos de Respuesta**:
+- `200 OK`: Usuario aprobado
+- `401 Unauthorized`: Token inválido
+- `403 Forbidden`: Sin permisos de administrador
+- `404 Not Found`: Usuario no encontrado
+- `409 Conflict`: Usuario ya aprobado
+
+#### PUT /api/v1/users/{id}/block
+**Descripción**: Bloquear/desbloquear usuario
+**Códigos de Respuesta**:
+- `200 OK`: Estado de bloqueo actualizado
+- `401 Unauthorized`: Token inválido
+- `403 Forbidden`: Sin permisos de administrador
+- `404 Not Found`: Usuario no encontrado
+
+#### PATCH /api/v1/users/me/contact
+**Descripción**: Actualizar información de contacto del usuario actual
+**Códigos de Respuesta**:
+- `200 OK`: Información actualizada
+- `400 Bad Request`: Email o teléfono inválido
+- `401 Unauthorized`: Token inválido
+
+### Endpoints de Configuración
+
+#### GET /api/v1/config
+**Descripción**: Obtener configuraciones del sistema
+**Códigos de Respuesta**:
+- `200 OK`: Configuraciones del sistema
+- `401 Unauthorized`: Token inválido
+- `403 Forbidden`: Sin permisos de administrador
+
+#### PUT /api/v1/config/smtp
+**Descripción**: Configurar servidor SMTP
+**Códigos de Respuesta**:
+- `200 OK`: Configuración SMTP actualizada
+- `400 Bad Request`: Configuración inválida
+- `401 Unauthorized`: Token inválido
+- `403 Forbidden`: Sin permisos de administrador
+
+#### POST /api/v1/config/database/backup
+**Descripción**: Crear backup de la base de datos
+**Códigos de Respuesta**:
+- `202 Accepted`: Backup iniciado
+- `401 Unauthorized`: Token inválido
+- `403 Forbidden`: Sin permisos de administrador
+- `500 Internal Server Error`: Error al crear backup
+
+#### POST /api/v1/config/database/restore
+**Descripción**: Restaurar backup de la base de datos
+**Códigos de Respuesta**:
+- `202 Accepted`: Restauración iniciada
+- `400 Bad Request`: Archivo de backup inválido
+- `401 Unauthorized`: Token inválido
+- `403 Forbidden`: Sin permisos de administrador
+- `500 Internal Server Error`: Error al restaurar
+
+### Códigos de Error Estandarizados
+
+#### Estructura de Respuesta de Error
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Los datos proporcionados no son válidos",
+    "details": {
+      "field": "email",
+      "reason": "Debe pertenecer al dominio @tlajomulco.gob.mx"
+    },
+    "timestamp": "2024-01-01T00:00:00Z",
+    "request_id": "uuid"
+  }
+}
+```
+
+#### Códigos de Error Personalizados
+- `AUTH_INVALID_CREDENTIALS`: Credenciales incorrectas
+- `AUTH_USER_PENDING`: Usuario pendiente de aprobación
+- `AUTH_USER_BLOCKED`: Usuario bloqueado
+- `AUTH_TOKEN_EXPIRED`: Token expirado
+- `AUTH_TOKEN_INVALID`: Token inválido
+- `VALIDATION_ERROR`: Error de validación de datos
+- `PERMISSION_DENIED`: Sin permisos suficientes
+- `RESOURCE_NOT_FOUND`: Recurso no encontrado
+- `RESOURCE_CONFLICT`: Conflicto con recurso existente
+- `RATE_LIMIT_EXCEEDED`: Límite de peticiones excedido
+- `INTERNAL_ERROR`: Error interno del servidor
+- `SERVICE_UNAVAILABLE`: Servicio no disponible
+- `LDAP_CONNECTION_ERROR`: Error de conexión LDAP
+- `DATABASE_ERROR`: Error de base de datos
+- `REDIS_ERROR`: Error de Redis
+
+### Rate Limiting por Endpoint
+- `/api/v1/auth/login`: 5 intentos/minuto por IP
+- `/api/v1/auth/refresh`: 10 requests/minuto por usuario
+- `/api/v1/servers`: 200 requests/minuto por usuario
+- `/api/v1/users`: 100 requests/minuto por usuario
+- `/api/v1/config`: 50 requests/minuto por usuario
+- `/api/v1/dashboard`: 60 requests/minuto por usuario
+
+### Headers de Respuesta
+- `X-RateLimit-Limit`: Límite de requests
+- `X-RateLimit-Remaining`: Requests restantes
+- `X-RateLimit-Reset`: Timestamp de reset
+- `X-Request-ID`: ID único de la petición
+- `X-Response-Time`: Tiempo de respuesta en ms
+
+    - Los usuarios no serán creados mediante el sistema si no que estos se intentarán ingresar, si estos tienen un login exitoso estos quedarán registrados en la página web sin embargo quedarán con un estatus de pending true y solo el o los usuarios administradores podrán autorizar que el usuario ingrese al sistema, mientras siempre se devolverá un mensaje de que el usuario está pendiente de autorización.
+    - Los usuarios tendrán también una bandera que se llamará blocked el cual define si un usuario puede o no ingresar al sistema, por defecto esta bandera estará en false.
+    - Los datos de email y teléfono son datos que pueden o no venir de la información del LDAP, en el caso del email si este estuviera presente en la información de ldap hay que validar que sea un correo electrónico válido, este tiene obligatoriamente pertenecer al dominio de tlajomulco.gob.mx únicamente, para el teléfono si este inicia con +52 o +521 hay que quitarlo y solo dejar los 10 dígitos que son necesarios para el teléfono, hay que eliminar cualquier carácter no numérico así como espacios en blanco, este tienen que ser 10 números por ejemplo 3333333333, en el caso de que el usuario tenga un login exitoso con ldap y que este sea autorizado devolveremos un mensaje de que el usuario requiere esta información, de lo contrario no le será permitido realizar ninguna acción hasta tener estos datos completos.
+    - recuerda que el nombre, descripcion y al version del sitio estara disponible en un archivo llamado meta.json que estara en este directorio.
+
+frontend/:
+    - Aplicación SPA (Single Page Application) con React + Redux + Tailwind CSS
+   frontend/:
+
+## 🎨 Paleta de Colores del Frontend
+
+Paleta de colores inspirada en GitHub con un enfoque moderno y profesional <mcreference link="https://www.color-hex.com/color-palette/41067" index="5">5</mcreference> <mcreference link="https://github.blog/news-insights/product-news/accelerating-github-theme-creation-with-color-tooling/" index="1">1</mcreference>:
+
+### Colores Principales
+- **Primario**: #24292e (GitHub Dark Gray - Principal)
+- **Secundario**: #2b3137 (GitHub Medium Gray)
+- **Éxito**: #2dba4e (GitHub Green - Success)
+- **Advertencia**: #f66a0a (GitHub Orange)
+- **Error**: #d73a49 (GitHub Red)
+- **Info**: #0366d6 (GitHub Blue)
+
+### Colores de Fondo
+- **Fondo Principal**: #ffffff (Blanco Puro)
+- **Fondo Secundario**: #fafbfc (GitHub Light Gray)
+- **Fondo Oscuro**: #24292e (GitHub Dark)
+- **Fondo Sidebar**: #f6f8fa (GitHub Sidebar)
+
+### Colores de Texto
+- **Texto Principal**: #24292e (GitHub Dark)
+- **Texto Secundario**: #586069 (GitHub Medium)
+- **Texto Claro**: #ffffff (Blanco)
+- **Texto Muted**: #6a737d (GitHub Muted)
+
+### Colores de Acento
+- **Hover**: #0366d6 (GitHub Blue Hover)
+- **Active**: #005cc5 (GitHub Blue Active)
+- **Border**: #e1e4e8 (GitHub Border)
+- **Focus**: #0366d6 (GitHub Focus Blue)
+
+- Arquitectura de componentes modular y reutilizable
+    - Gestión de estado centralizada con Redux Toolkit
+    - Diseño responsive y moderno con Tailwind CSS
+    - Integración completa con API backend mediante Axios
+    - Autenticación JWT con refresh token automático
+    - Timezone configurado: America/Mexico_City
+    
+    Estructura de directorios:
+        src/
+            components/          # Componentes reutilizables
+                common/         # Componentes base (Button, Input, Modal, etc.)
+                layout/         # Layout components (Header, Sidebar, Footer)
+                forms/          # Formularios específicos
+            pages/              # Páginas principales de la aplicación
+                auth/           # Login, Logout
+                dashboard/      # Dashboard principal
+                servers/        # Gestión de servidores
+                users/          # Gestión de usuarios
+                config/         # Configuración del sistema
+            store/              # Redux store y slices
+                slices/         # Redux slices por feature
+                middleware/     # Middleware personalizado
+            services/           # Servicios API y utilidades
+            hooks/              # Custom React hooks
+            utils/              # Funciones utilitarias
+            styles/             # Estilos globales y configuración Tailwind
+            assets/             # Imágenes, iconos, etc.
+    
+    Páginas principales:
+        1. **Login** (/login)
+            - Formulario de autenticación LDAP
+            - Validación de credenciales
+            - Manejo de estados (pending, blocked, unauthorized)
+            - Redirección automática post-login
+        
+        2. **Dashboard** (/dashboard)
+            - Resumen de estadísticas del sistema
+            - Widgets de información rápida
+            - Gráficos de uso y métricas
+            - Accesos rápidos a funciones principales
+        
+        3. **Gestión de Servidores** (/servers)
+            - Lista paginada con lazy loading
+            - Filtros y búsqueda avanzada
+            - CRUD completo (crear, editar, eliminar)
+            - Vista detalle de servidor
+            - Estados visuales (activo, inactivo, mantenimiento)
+        
+        4. **Gestión de Usuarios** (/users)
+            - Lista paginada con lazy loading
+            - Filtros por estado (pending, active, blocked)
+            - Autorización de usuarios pendientes
+            - Bloqueo/desbloqueo de usuarios
+            - Gestión de roles y permisos
+        
+        5. **Configuración** (/config)
+            - Configuración de base de datos
+            - Configuración SMTP
+            - Gestión de roles y permisos (ACL)
+            - Configuraciones generales del sistema
+    
+    Componentes principales:
+        - **AuthGuard**: Protección de rutas por permisos
+        - **DataTable**: Tabla reutilizable con paginación y filtros
+        - **FormBuilder**: Constructor de formularios dinámicos
+        - **PermissionGate**: Control de visibilidad por permisos
+        - **NotificationSystem**: Sistema de notificaciones toast
+        - **LoadingSpinner**: Indicadores de carga
+        - **ConfirmDialog**: Diálogos de confirmación
+        - **Breadcrumbs**: Navegación de migas de pan
+    
+    Gestión de estado Redux:
+        - **authSlice**: Autenticación, usuario actual, permisos
+        - **serversSlice**: Estado de servidores, filtros, paginación
+        - **usersSlice**: Estado de usuarios, filtros, paginación
+        - **configSlice**: Configuraciones del sistema
+        - **uiSlice**: Estado de UI (modales, notificaciones, loading)
+    
+    Servicios API:
+        - **authService**: Login, logout, refresh token, perfil
+        - **serversService**: CRUD de servidores
+        - **usersService**: Gestión de usuarios
+        - **configService**: Configuraciones del sistema
+        - **httpClient**: Cliente HTTP con interceptors para JWT
+    
+    Características de UX/UI:
+        - Diseño moderno y limpio con Tailwind CSS
+        - Tema oscuro/claro (opcional)
+        - Responsive design para móviles y tablets
+        - Animaciones suaves y transiciones
+        - Feedback visual para acciones del usuario
+        - Manejo de errores con mensajes claros
+        - Loading states en todas las operaciones
+        - Confirmaciones para acciones destructivas
+
+    ## 🎨 Recursos Visuales y Branding
+
+    ### Logos del Sistema
+    El sistema utiliza los logos ubicados en la carpeta `logo/` del proyecto:
+
+    #### Logos Disponibles:
+    - **logo_v2_simple.svg**: Logo principal en formato SVG (recomendado)
+    - **logo_v2_simple_cropped.svg**: Logo recortado para espacios reducidos
+    - **logo_v2.svg**: Logo completo con texto
+    - Versiones PNG disponibles como fallback
+
+    #### Implementación en Frontend:
+    ```jsx
+    // Importar logos SVG
+    import LogoMain from '../assets/logo/logo_v2_simple.svg';
+    import LogoCropped from '../assets/logo/logo_v2_simple_cropped.svg';
+    import LogoFull from '../assets/logo/logo_v2.svg';
+
+    // Uso responsive del logo
+    const AppLogo = ({ variant = 'main', className = '' }) => {
+      const logoSrc = {
+        main: LogoMain,
+        cropped: LogoCropped,
+        full: LogoFull
+      }[variant];
+
+      return (
+        <img 
+          src={logoSrc} 
+          alt="Seele - Sistema de Gestión de Recursos"
+          className={`h-auto max-w-full ${className}`}
+        />
+      );
+    };
+    ```
+
+    #### Uso Responsive:
+    - **Desktop**: Logo completo (`logo_v2.svg`) en header
+    - **Tablet**: Logo principal (`logo_v2_simple.svg`) en header
+    - **Mobile**: Logo recortado (`logo_v2_simple_cropped.svg`) en header
+    - **Favicon**: Usar versión PNG pequeña para compatibilidad
+
+    #### Especificaciones Técnicas:
+    - **Formato preferido**: SVG para escalabilidad sin pérdida de calidad
+    - **Fallback**: PNG para navegadores legacy
+    - **Tamaños responsive**: Usar CSS para adaptar según viewport
+    - **Accesibilidad**: Incluir alt text descriptivo
+    - **Performance**: Lazy loading para logos no críticos
+
+    ### Diseño Responsive
+    El frontend debe ser completamente responsive con los siguientes breakpoints:
+
+    #### Breakpoints Tailwind CSS:
+    ```css
+    /* Mobile First Approach */
+    /* xs: 0px - 639px (Mobile) */
+    /* sm: 640px - 767px (Large Mobile) */
+    /* md: 768px - 1023px (Tablet) */
+    /* lg: 1024px - 1279px (Desktop) */
+    /* xl: 1280px - 1535px (Large Desktop) */
+    /* 2xl: 1536px+ (Extra Large Desktop) */
+    ```
+
+    #### Adaptaciones por Dispositivo:
+    - **Mobile (xs-sm)**:
+      - Navegación colapsible (hamburger menu)
+      - Logo recortado en header
+      - Tablas con scroll horizontal
+      - Formularios en una columna
+      - Botones de acción flotantes
+    
+    - **Tablet (md)**:
+      - Navegación lateral colapsible
+      - Logo principal en header
+      - Tablas responsivas con columnas prioritarias
+      - Formularios en dos columnas
+    
+    - **Desktop (lg+)**:
+      - Navegación lateral fija
+      - Logo completo en header
+      - Tablas completas con todas las columnas
+      - Formularios optimizados en múltiples columnas
+
+    #### Componentes Responsive Clave:
+    ```jsx
+    // Header responsive con logo adaptativo
+    const Header = () => (
+      <header className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            {/* Logo responsive */}
+            <div className="flex-shrink-0">
+              <AppLogo 
+                variant={{
+                  'xs': 'cropped',
+                  'sm': 'cropped', 
+                  'md': 'main',
+                  'lg': 'full'
+                }}
+                className="h-8 md:h-10 lg:h-12"
+              />
+            </div>
+            
+            {/* Navigation responsive */}
+            <nav className="hidden md:flex space-x-8">
+              {/* Desktop navigation */}
+            </nav>
+            
+            {/* Mobile menu button */}
+            <button className="md:hidden">
+              <MenuIcon className="h-6 w-6" />
+            </button>
+          </div>
+        </div>
+      </header>
+    );
+    ```
+
+    ## 📋 Modal Obligatorio de Información de Contacto
+
+    ### Especificación del Modal Post-Login
+    Modal obligatorio que se presenta después de un login exitoso cuando el usuario no tiene email y/o teléfono completos:
+
+    #### Comportamiento del Modal:
+    - **Trigger**: Se activa cuando `user.email` es null/vacío o `user.phone` es null/vacío
+    - **Bloqueo**: Modal no se puede cerrar (sin botón X, sin click fuera del modal)
+    - **Navegación**: Bloquea toda navegación hasta completar los datos
+    - **Persistencia**: Permanece hasta que se guarden los datos correctamente
+
+    #### Validaciones de Email:
+    - **Formato**: Debe ser un email válido (regex: `^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`)
+    - **Dominio**: Obligatoriamente debe pertenecer a `@tlajomulco.gob.mx`
+    - **Ejemplo válido**: `juan.perez@tlajomulco.gob.mx`
+    - **Error**: "El email debe pertenecer al dominio @tlajomulco.gob.mx"
+
+    #### Validaciones de Teléfono:
+    - **Formato**: Solo 10 dígitos numéricos
+    - **Limpieza automática**: Remover `+52`, `+521`, espacios, guiones, paréntesis
+    - **Ejemplo válido**: `3333333333`
+    - **Error**: "El teléfono debe contener exactamente 10 dígitos"
+
+    #### Estructura del Modal:
+    ```jsx
+    <Modal isOpen={showContactModal} closeOnOverlayClick={false} closeOnEsc={false}>
+      <ModalHeader>
+        <Heading>Completar Información de Contacto</Heading>
+        <Text>Para continuar, necesitamos que complete su información de contacto.</Text>
+      </ModalHeader>
+      
+      <ModalBody>
+        <FormControl isRequired isInvalid={emailError}>
+          <FormLabel>Email Institucional</FormLabel>
+          <Input 
+            type="email" 
+            placeholder="nombre.apellido@tlajomulco.gob.mx"
+            value={email}
+            onChange={handleEmailChange}
+          />
+          <FormErrorMessage>{emailError}</FormErrorMessage>
+          <FormHelperText>Debe usar su email institucional @tlajomulco.gob.mx</FormHelperText>
+        </FormControl>
+        
+        <FormControl isRequired isInvalid={phoneError}>
+          <FormLabel>Teléfono</FormLabel>
+          <Input 
+            type="tel" 
+            placeholder="3333333333"
+            value={phone}
+            onChange={handlePhoneChange}
+            maxLength={10}
+          />
+          <FormErrorMessage>{phoneError}</FormErrorMessage>
+          <FormHelperText>10 dígitos sin espacios ni guiones</FormHelperText>
+        </FormControl>
+      </ModalBody>
+      
+      <ModalFooter>
+        <Button 
+          colorScheme="blue" 
+          onClick={handleSaveContact}
+          isLoading={isSaving}
+          disabled={!isFormValid}
+        >
+          Guardar y Continuar
+        </Button>
+      </ModalFooter>
+    </Modal>
+    ```
+
+    #### API Endpoint para Actualizar Contacto:
+    ```python
+    @router.patch("/api/v1/users/me/contact")
+    @require_auth
+    async def update_user_contact(contact_data: ContactUpdateSchema, current_user: User):
+        # Validar email dominio
+        if not contact_data.email.endswith('@tlajomulco.gob.mx'):
+            raise HTTPException(400, "Email debe pertenecer al dominio @tlajomulco.gob.mx")
+        
+        # Limpiar y validar teléfono
+        clean_phone = clean_phone_number(contact_data.phone)
+        if len(clean_phone) != 10 or not clean_phone.isdigit():
+            raise HTTPException(400, "Teléfono debe contener exactamente 10 dígitos")
+        
+        # Actualizar usuario
+        await update_user(current_user.id, {
+            'email': contact_data.email,
+            'phone': clean_phone,
+            'contact_completed_at': datetime.utcnow()
+        })
+        
+        return {"message": "Información de contacto actualizada correctamente"}
+    ```
+    
+    Integración con backend:
+        - Axios como cliente HTTP
+        - Interceptors para manejo automático de JWT
+        - Refresh token automático
+        - Manejo centralizado de errores
+        - Cache de respuestas frecuentes
+        - Retry automático en fallos de red
+    
+    Validaciones:
+        - Validación de formularios con Formik + Yup
+        - Validación de email (dominio tlajomulco.gob.mx)
+        - Validación de teléfono (10 dígitos)
+        - Validación de permisos en tiempo real
+    
+## ⚙️ Configuración Detallada del Frontend
+
+### Herramientas de Desarrollo
+- **Vite**: Bundler rápido con HMR (Hot Module Replacement)
+- **ESLint**: Linting de código con reglas personalizadas
+- **Prettier**: Formateo automático de código
+- **Husky**: Git hooks para pre-commit y pre-push
+- **lint-staged**: Ejecutar linters solo en archivos staged
+- **TypeScript**: Tipado estático (opcional pero recomendado)
+- **Storybook**: Documentación y testing de componentes
+- **React DevTools**: Debugging de componentes React
+- **Redux DevTools**: Debugging del estado Redux
+
+### Archivos de Configuración Detallados
+
+#### **meta.json**: Información del proyecto
+```json
+{
+  "name": "Seele Management System",
+  "description": "Sistema de gestión de servidores e infraestructura",
+  "version": "1.0.0",
+  "author": "Gobierno de Tlajomulco",
+  "license": "Proprietary",
+  "repository": {
+    "type": "git",
+    "url": "https://gitlab.tlajomulco.gob.mx/seele-management"
+  }
+}
+```
+
+#### **package.json**: Dependencias y scripts completos
+```json
+{
+  "name": "seele-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --ext js,jsx,ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "lint:fix": "eslint . --ext js,jsx,ts,tsx --fix",
+    "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx,json,css,md}\"",
+    "format:check": "prettier --check \"src/**/*.{js,jsx,ts,tsx,json,css,md}\"",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest --coverage",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "analyze": "npx vite-bundle-analyzer"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.8.0",
+    "@reduxjs/toolkit": "^1.9.1",
+    "react-redux": "^8.0.5",
+    "axios": "^1.3.0",
+    "@headlessui/react": "^1.7.7",
+    "@heroicons/react": "^2.0.16",
+    "formik": "^2.2.9",
+    "yup": "^0.32.11",
+    "react-hot-toast": "^2.4.0",
+    "date-fns": "^2.29.3",
+    "date-fns-tz": "^1.3.7",
+    "clsx": "^1.2.1",
+    "react-query": "^3.39.3",
+    "react-table": "^7.8.0",
+    "react-virtual": "^2.10.4"
+  },
+  "devDependencies": {
+    "@types/react": "^18.0.26",
+    "@types/react-dom": "^18.0.9",
+    "@vitejs/plugin-react": "^3.1.0",
+    "vite": "^4.1.0",
+    "tailwindcss": "^3.2.4",
+    "autoprefixer": "^10.4.13",
+    "postcss": "^8.4.21",
+    "eslint": "^8.33.0",
+    "eslint-plugin-react": "^7.32.2",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "eslint-plugin-react-refresh": "^0.3.4",
+    "prettier": "^2.8.4",
+    "prettier-plugin-tailwindcss": "^0.2.2",
+    "husky": "^8.0.3",
+    "lint-staged": "^13.1.0",
+    "vitest": "^0.28.5",
+    "@testing-library/react": "^13.4.0",
+    "@testing-library/jest-dom": "^5.16.5",
+    "@storybook/react": "^6.5.16",
+    "@storybook/addon-essentials": "^6.5.16",
+    "vite-bundle-analyzer": "^0.7.0"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,md}": [
+      "prettier --write"
+    ]
+  }
+}
+```
+
+#### **tailwind.config.js**: Configuración completa de Tailwind CSS
+```javascript
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        // Paleta de colores GitHub
+        primary: {
+          50: '#f6f8fa',
+          100: '#eaeef2',
+          200: '#d0d7de',
+          300: '#afb8c1',
+          400: '#8c959f',
+          500: '#6e7781',
+          600: '#57606a',
+          700: '#424a53',
+          800: '#32383f',
+          900: '#24292e',
+        },
+        success: {
+          50: '#f0fff4',
+          100: '#dcffe4',
+          200: '#bbf7d0',
+          300: '#86efac',
+          400: '#4ade80',
+          500: '#2dba4e',
+          600: '#16a34a',
+          700: '#15803d',
+          800: '#166534',
+          900: '#14532d',
+        },
+        warning: {
+          50: '#fffbeb',
+          100: '#fef3c7',
+          200: '#fde68a',
+          300: '#fcd34d',
+          400: '#fbbf24',
+          500: '#f66a0a',
+          600: '#d97706',
+          700: '#b45309',
+          800: '#92400e',
+          900: '#78350f',
+        },
+        error: {
+          50: '#fef2f2',
+          100: '#fee2e2',
+          200: '#fecaca',
+          300: '#fca5a5',
+          400: '#f87171',
+          500: '#d73a49',
+          600: '#dc2626',
+          700: '#b91c1c',
+          800: '#991b1b',
+          900: '#7f1d1d',
+        },
+        info: {
+          50: '#eff6ff',
+          100: '#dbeafe',
+          200: '#bfdbfe',
+          300: '#93c5fd',
+          400: '#60a5fa',
+          500: '#0366d6',
+          600: '#2563eb',
+          700: '#1d4ed8',
+          800: '#1e40af',
+          900: '#1e3a8a',
+        },
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'Consolas', 'monospace'],
+      },
+      spacing: {
+        '18': '4.5rem',
+        '88': '22rem',
+      },
+      animation: {
+        'fade-in': 'fadeIn 0.5s ease-in-out',
+        'slide-up': 'slideUp 0.3s ease-out',
+        'pulse-slow': 'pulse 3s infinite',
+      },
+      keyframes: {
+        fadeIn: {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        slideUp: {
+          '0%': { transform: 'translateY(10px)', opacity: '0' },
+          '100%': { transform: 'translateY(0)', opacity: '1' },
+        },
+      },
+    },
+  },
+  plugins: [
+    require('@tailwindcss/forms'),
+    require('@tailwindcss/typography'),
+    require('@tailwindcss/aspect-ratio'),
+  ],
+}
+```
+
+#### **.env**: Variables de entorno del frontend
+```env
+# API Configuration
+VITE_API_BASE_URL=http://localhost:8000/api/v1
+VITE_API_TIMEOUT=30000
+
+# Application Configuration
+VITE_APP_NAME="Seele Management System"
+VITE_APP_VERSION=1.0.0
+VITE_APP_TIMEZONE=America/Mexico_City
+
+# Authentication
+VITE_JWT_STORAGE_KEY=seele_access_token
+VITE_REFRESH_TOKEN_KEY=seele_refresh_token
+VITE_TOKEN_REFRESH_THRESHOLD=300000
+
+# Development
+VITE_DEV_MODE=true
+VITE_ENABLE_REDUX_DEVTOOLS=true
+VITE_ENABLE_REACT_DEVTOOLS=true
+
+# Logging
+VITE_LOG_LEVEL=debug
+VITE_ENABLE_API_LOGGING=true
+
+# Features
+VITE_ENABLE_STORYBOOK=true
+VITE_ENABLE_TESTING=true
+```
+
+#### **vite.config.js**: Configuración completa del bundler
+```javascript
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import path from 'path'
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+      '@components': path.resolve(__dirname, './src/components'),
+      '@pages': path.resolve(__dirname, './src/pages'),
+      '@store': path.resolve(__dirname, './src/store'),
+      '@services': path.resolve(__dirname, './src/services'),
+      '@utils': path.resolve(__dirname, './src/utils'),
+      '@hooks': path.resolve(__dirname, './src/hooks'),
+      '@assets': path.resolve(__dirname, './src/assets'),
+      '@styles': path.resolve(__dirname, './src/styles'),
+    },
+  },
+  server: {
+    host: '0.0.0.0',
+    port: 3000,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+  },
+  build: {
+    outDir: 'dist',
+    sourcemap: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom'],
+          redux: ['@reduxjs/toolkit', 'react-redux'],
+          router: ['react-router-dom'],
+          ui: ['@headlessui/react', '@heroicons/react'],
+          forms: ['formik', 'yup'],
+          utils: ['axios', 'date-fns', 'clsx'],
+        },
+      },
+    },
+    chunkSizeWarningLimit: 1000,
+  },
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom',
+      'react-router-dom',
+      '@reduxjs/toolkit',
+      'react-redux',
+      'axios',
+    ],
+  },
+  define: {
+    __APP_VERSION__: JSON.stringify(process.env.npm_package_version),
+  },
+})
+```
+
+#### **eslint.config.js**: Configuración de ESLint
+```javascript
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import react from 'eslint-plugin-react'
+
+export default [
+  { ignores: ['dist'] },
+  {
+    files: ['**/*.{js,jsx}'],
+    languageOptions: {
+      ecmaVersion: 2020,
+      globals: globals.browser,
+      parserOptions: {
+        ecmaVersion: 'latest',
+        ecmaFeatures: { jsx: true },
+        sourceType: 'module',
+      },
+    },
+    settings: { react: { version: '18.2' } },
+    plugins: {
+      react,
+      'react-hooks': reactHooks,
+      'react-refresh': reactRefresh,
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+      ...react.configs.recommended.rules,
+      ...react.configs['jsx-runtime'].rules,
+      ...reactHooks.configs.recommended.rules,
+      'react/jsx-no-target-blank': 'off',
+      'react-refresh/only-export-components': [
+        'warn',
+        { allowConstantExport: true },
+      ],
+      'no-unused-vars': 'warn',
+      'no-console': 'warn',
+      'prefer-const': 'error',
+    },
+  },
+]
+```
+
+#### **.prettierrc**: Configuración de Prettier
+```json
+{
+  "semi": false,
+  "singleQuote": true,
+  "tabWidth": 2,
+  "trailingComma": "es5",
+  "printWidth": 80,
+  "bracketSpacing": true,
+  "arrowParens": "avoid",
+  "endOfLine": "lf",
+  "plugins": ["prettier-plugin-tailwindcss"]
+}
+```
+
+### Scripts de Desarrollo Automatizados
+
+#### **scripts/dev-setup.sh**: Script de configuración inicial
+```bash
+#!/bin/bash
+echo "🚀 Configurando entorno de desarrollo..."
+
+# Instalar dependencias
+npm install
+
+# Configurar Husky
+npx husky install
+npx husky add .husky/pre-commit "npx lint-staged"
+npx husky add .husky/pre-push "npm run test && npm run build"
+
+# Crear directorios necesarios
+mkdir -p src/{components/{common,layout,forms},pages/{auth,dashboard,servers,users,config},store/slices,services,hooks,utils,styles,assets}
+
+echo "✅ Entorno configurado correctamente"
+```
+
+### Configuración de Testing
+
+#### **vitest.config.js**: Configuración de Vitest
+```javascript
+import { defineConfig } from 'vitest/config'
+import react from '@vitejs/plugin-react'
+import path from 'path'
+
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.js'],
+    coverage: {
+      reporter: ['text', 'json', 'html'],
+      exclude: [
+        'node_modules/',
+        'src/test/',
+        '**/*.d.ts',
+        '**/*.config.js',
+      ],
+    },
+  },
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
+})
+```
+
+## 📊 Monitoreo y Observabilidad
+
+### Opciones de Monitoreo Recomendadas
+
+#### 1. **Prometheus + Grafana** (Recomendado)
+**Descripción**: Stack completo de monitoreo con métricas en tiempo real
+**Ventajas**:
+- Gratuito y open source
+- Altamente escalable
+- Gran ecosistema de exporters
+- Dashboards personalizables
+
+**Configuración**:
+```yaml
+# docker-compose.monitoring.yml
+version: '3.8'
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+    volumes:
+      - grafana-storage:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+
+volumes:
+  grafana-storage:
+```
+
+**Métricas a Monitorear**:
+- Tiempo de respuesta de API endpoints
+- Número de requests por minuto
+- Errores HTTP (4xx, 5xx)
+- Uso de CPU y memoria
+- Conexiones activas a base de datos
+- Tiempo de respuesta de LDAP
+- Estado de Redis
+- Usuarios activos concurrentes
+
+#### 2. **ELK Stack (Elasticsearch + Logstash + Kibana)**
+**Descripción**: Análisis de logs y búsqueda avanzada
+**Ventajas**:
+- Búsqueda full-text en logs
+- Visualizaciones avanzadas
+- Alertas basadas en patrones
+
+**Configuración**:
+```yaml
+# docker-compose.elk.yml
+version: '3.8'
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    environment:
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - xpack.security.enabled=false
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on:
+      - elasticsearch
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.11.0
+    volumes:
+      - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline
+    ports:
+      - "5044:5044"
+    depends_on:
+      - elasticsearch
+
+volumes:
+  elasticsearch-data:
+```
+
+#### 3. **Sentry** (Monitoreo de Errores)
+**Descripción**: Tracking de errores y performance en tiempo real
+**Ventajas**:
+- Detección automática de errores
+- Stack traces detallados
+- Alertas en tiempo real
+- Integración con GitLab
+
+**Configuración Backend (FastAPI)**:
+```python
+import sentry_sdk
+from sentry_sdk.integrations.fastapi import FastApiIntegration
+from sentry_sdk.integrations.sqlalchemy import SqlalchemyIntegration
+
+sentry_sdk.init(
+    dsn="YOUR_SENTRY_DSN",
+    integrations=[
+        FastApiIntegration(auto_enabling_integrations=False),
+        SqlalchemyIntegration(),
+    ],
+    traces_sample_rate=0.1,
+    environment="production",
+)
+```
+
+**Configuración Frontend (React)**:
+```javascript
+import * as Sentry from '@sentry/react'
+import { BrowserTracing } from '@sentry/tracing'
+
+Sentry.init({
+  dsn: 'YOUR_SENTRY_DSN',
+  integrations: [
+    new BrowserTracing(),
+  ],
+  tracesSampleRate: 0.1,
+  environment: 'production',
+})
+```
+
+#### 4. **Uptime Kuma** (Monitoreo de Disponibilidad)
+**Descripción**: Monitoreo simple de uptime y disponibilidad
+**Ventajas**:
+- Interfaz web intuitiva
+- Múltiples tipos de checks
+- Notificaciones por email/Slack/Discord
+
+```yaml
+# docker-compose.uptime.yml
+version: '3.8'
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    volumes:
+      - uptime-kuma:/app/data
+    ports:
+      - "3002:3001"
+    restart: always
+
+volumes:
+  uptime-kuma:
+```
+
+### Métricas Personalizadas para FastAPI
+
+```python
+# monitoring/metrics.py
+from prometheus_client import Counter, Histogram, Gauge, generate_latest
+from fastapi import Request, Response
+import time
+
+# Métricas personalizadas
+REQUEST_COUNT = Counter(
+    'http_requests_total',
+    'Total HTTP requests',
+    ['method', 'endpoint', 'status_code']
+)
+
+REQUEST_DURATION = Histogram(
+    'http_request_duration_seconds',
+    'HTTP request duration in seconds',
+    ['method', 'endpoint']
+)
+
+ACTIVE_USERS = Gauge(
+    'active_users_total',
+    'Number of active users'
+)
+
+LDAP_AUTH_DURATION = Histogram(
+    'ldap_auth_duration_seconds',
+    'LDAP authentication duration in seconds'
+)
+
+DATABASE_CONNECTIONS = Gauge(
+    'database_connections_active',
+    'Active database connections'
+)
+
+# Middleware para métricas
+async def metrics_middleware(request: Request, call_next):
+    start_time = time.time()
+    
+    response = await call_next(request)
+    
+    duration = time.time() - start_time
+    
+    REQUEST_COUNT.labels(
+        method=request.method,
+        endpoint=request.url.path,
+        status_code=response.status_code
+    ).inc()
+    
+    REQUEST_DURATION.labels(
+        method=request.method,
+        endpoint=request.url.path
+    ).observe(duration)
+    
+    return response
+
+# Endpoint para métricas
+@app.get("/metrics")
+async def get_metrics():
+    return Response(
+        generate_latest(),
+        media_type="text/plain"
+    )
+```
+
+### Dashboard de Grafana Personalizado
+
+```json
+{
+  "dashboard": {
+    "title": "Seele Management System",
+    "panels": [
+      {
+        "title": "Request Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(http_requests_total[5m])",
+            "legendFormat": "{{method}} {{endpoint}}"
+          }
+        ]
+      },
+      {
+        "title": "Response Time",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "95th percentile"
+          }
+        ]
+      },
+      {
+        "title": "Active Users",
+        "type": "singlestat",
+        "targets": [
+          {
+            "expr": "active_users_total",
+            "legendFormat": "Users"
+          }
+        ]
+      },
+      {
+        "title": "Error Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(http_requests_total{status_code=~\"4..|5..\"}[5m])",
+            "legendFormat": "Error Rate"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### Alertas Recomendadas
+
+```yaml
+# monitoring/alerts.yml
+groups:
+  - name: seele-alerts
+    rules:
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status_code=~"5.."}[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is {{ $value }} errors per second"
+
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High response time detected"
+          description: "95th percentile response time is {{ $value }} seconds"
+
+      - alert: DatabaseConnectionsHigh
+        expr: database_connections_active > 80
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High database connections"
+          description: "Database connections: {{ $value }}"
+
+      - alert: LDAPAuthSlow
+        expr: histogram_quantile(0.95, rate(ldap_auth_duration_seconds_bucket[5m])) > 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "LDAP authentication is slow"
+          description: "LDAP auth time: {{ $value }} seconds"
+```
+
+### Logging Estructurado
+
+```python
+# logging_config.py
+import logging
+import json
+from datetime import datetime
+
+class StructuredFormatter(logging.Formatter):
+    def format(self, record):
+        log_entry = {
+            'timestamp': datetime.utcnow().isoformat(),
+            'level': record.levelname,
+            'logger': record.name,
+            'message': record.getMessage(),
+            'module': record.module,
+            'function': record.funcName,
+            'line': record.lineno,
+        }
+        
+        # Agregar contexto adicional si existe
+        if hasattr(record, 'user_id'):
+            log_entry['user_id'] = record.user_id
+        if hasattr(record, 'request_id'):
+            log_entry['request_id'] = record.request_id
+        if hasattr(record, 'endpoint'):
+            log_entry['endpoint'] = record.endpoint
+            
+        return json.dumps(log_entry)
+
+# Configuración de logging
+logging.basicConfig(
+    level=logging.INFO,
+    handlers=[
+        logging.StreamHandler(),
+        logging.FileHandler('/var/log/seele/app.log')
+    ]
+)
+
+# Logger personalizado
+logger = logging.getLogger('seele')
+logger.handlers[0].setFormatter(StructuredFormatter())
+logger.handlers[1].setFormatter(StructuredFormatter())
+```
+
+## 🚨 Gestión de Errores Estandarizada
+
+### Estrategias de Manejo de Errores
+
+#### 1. **Jerarquía de Excepciones Personalizadas**
+
+```python
+# exceptions.py
+from typing import Optional, Dict, Any
+from fastapi import HTTPException
+from enum import Enum
+
+class ErrorCode(str, Enum):
+    # Errores de Autenticación
+    AUTH_INVALID_CREDENTIALS = "AUTH_INVALID_CREDENTIALS"
+    AUTH_USER_PENDING = "AUTH_USER_PENDING"
+    AUTH_USER_BLOCKED = "AUTH_USER_BLOCKED"
+    AUTH_TOKEN_EXPIRED = "AUTH_TOKEN_EXPIRED"
+    AUTH_TOKEN_INVALID = "AUTH_TOKEN_INVALID"
+    
+    # Errores de Validación
+    VALIDATION_ERROR = "VALIDATION_ERROR"
+    VALIDATION_EMAIL_INVALID = "VALIDATION_EMAIL_INVALID"
+    VALIDATION_PHONE_INVALID = "VALIDATION_PHONE_INVALID"
+    
+    # Errores de Permisos
+    PERMISSION_DENIED = "PERMISSION_DENIED"
+    INSUFFICIENT_PRIVILEGES = "INSUFFICIENT_PRIVILEGES"
+    
+    # Errores de Recursos
+    RESOURCE_NOT_FOUND = "RESOURCE_NOT_FOUND"
+    RESOURCE_CONFLICT = "RESOURCE_CONFLICT"
+    RESOURCE_ALREADY_EXISTS = "RESOURCE_ALREADY_EXISTS"
+    
+    # Errores de Sistema
+    INTERNAL_ERROR = "INTERNAL_ERROR"
+    SERVICE_UNAVAILABLE = "SERVICE_UNAVAILABLE"
+    RATE_LIMIT_EXCEEDED = "RATE_LIMIT_EXCEEDED"
+    
+    # Errores de Servicios Externos
+    LDAP_CONNECTION_ERROR = "LDAP_CONNECTION_ERROR"
+    LDAP_AUTH_FAILED = "LDAP_AUTH_FAILED"
+    DATABASE_ERROR = "DATABASE_ERROR"
+    REDIS_ERROR = "REDIS_ERROR"
+    SMTP_ERROR = "SMTP_ERROR"
+
+class BaseSeeleException(Exception):
+    """Excepción base para todas las excepciones del sistema Seele"""
+    
+    def __init__(
+        self,
+        message: str,
+        error_code: ErrorCode,
+        details: Optional[Dict[str, Any]] = None,
+        status_code: int = 500
+    ):
+        self.message = message
+        self.error_code = error_code
+        self.details = details or {}
+        self.status_code = status_code
+        super().__init__(self.message)
+
+class AuthenticationError(BaseSeeleException):
+    """Errores relacionados con autenticación"""
+    def __init__(self, message: str, error_code: ErrorCode, details: Optional[Dict] = None):
+        super().__init__(message, error_code, details, 401)
+
+class AuthorizationError(BaseSeeleException):
+    """Errores relacionados con autorización"""
+    def __init__(self, message: str, error_code: ErrorCode, details: Optional[Dict] = None):
+        super().__init__(message, error_code, details, 403)
+
+class ValidationError(BaseSeeleException):
+    """Errores de validación de datos"""
+    def __init__(self, message: str, field: str, value: Any = None):
+        details = {"field": field}
+        if value is not None:
+            details["value"] = str(value)
+        super().__init__(message, ErrorCode.VALIDATION_ERROR, details, 400)
+
+class ResourceError(BaseSeeleException):
+    """Errores relacionados con recursos"""
+    def __init__(self, message: str, error_code: ErrorCode, resource_type: str, resource_id: str = None):
+        details = {"resource_type": resource_type}
+        if resource_id:
+            details["resource_id"] = resource_id
+        status_code = 404 if error_code == ErrorCode.RESOURCE_NOT_FOUND else 409
+        super().__init__(message, error_code, details, status_code)
+
+class ExternalServiceError(BaseSeeleException):
+    """Errores de servicios externos"""
+    def __init__(self, message: str, error_code: ErrorCode, service: str, details: Optional[Dict] = None):
+        service_details = {"service": service}
+        if details:
+            service_details.update(details)
+        super().__init__(message, error_code, service_details, 503)
+```
+
+#### 2. **Middleware de Manejo de Errores**
+
+```python
+# middleware/error_handler.py
+from fastapi import Request, HTTPException
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
+import logging
+import traceback
+from datetime import datetime
+import uuid
+
+logger = logging.getLogger('seele.errors')
+
+async def error_handler_middleware(request: Request, call_next):
+    request_id = str(uuid.uuid4())
+    request.state.request_id = request_id
+    
+    try:
+        response = await call_next(request)
+        return response
+    except BaseSeeleException as e:
+        return await handle_seele_exception(request, e)
+    except RequestValidationError as e:
+        return await handle_validation_error(request, e)
+    except HTTPException as e:
+        return await handle_http_exception(request, e)
+    except Exception as e:
+        return await handle_unexpected_error(request, e)
+
+async def handle_seele_exception(request: Request, exc: BaseSeeleException):
+    """Maneja excepciones personalizadas de Seele"""
+    
+    error_response = {
+        "error": {
+            "code": exc.error_code.value,
+            "message": exc.message,
+            "details": exc.details,
+            "timestamp": datetime.utcnow().isoformat(),
+            "request_id": getattr(request.state, 'request_id', None),
+            "path": str(request.url.path)
+        }
+    }
+    
+    # Log del error
+    logger.error(
+        f"Seele Exception: {exc.error_code.value}",
+        extra={
+            "error_code": exc.error_code.value,
+            "message": exc.message,
+            "details": exc.details,
+            "request_id": getattr(request.state, 'request_id', None),
+            "path": str(request.url.path),
+            "method": request.method,
+            "user_agent": request.headers.get("user-agent"),
+            "ip_address": request.client.host if request.client else None
+        }
+    )
+    
+    return JSONResponse(
+        status_code=exc.status_code,
+        content=error_response
+    )
+
+async def handle_validation_error(request: Request, exc: RequestValidationError):
+    """Maneja errores de validación de Pydantic"""
+    
+    errors = []
+    for error in exc.errors():
+        field = ".".join(str(x) for x in error["loc"])
+        errors.append({
+            "field": field,
+            "message": error["msg"],
+            "type": error["type"]
+        })
+    
+    error_response = {
+        "error": {
+            "code": "VALIDATION_ERROR",
+            "message": "Los datos proporcionados no son válidos",
+            "details": {
+                "validation_errors": errors
+            },
+            "timestamp": datetime.utcnow().isoformat(),
+            "request_id": getattr(request.state, 'request_id', None),
+            "path": str(request.url.path)
+        }
+    }
+    
+    logger.warning(
+        "Validation Error",
+        extra={
+            "validation_errors": errors,
+            "request_id": getattr(request.state, 'request_id', None),
+            "path": str(request.url.path)
+        }
+    )
+    
+    return JSONResponse(
+        status_code=422,
+        content=error_response
+    )
+
+async def handle_unexpected_error(request: Request, exc: Exception):
+    """Maneja errores inesperados"""
+    
+    request_id = getattr(request.state, 'request_id', None)
+    
+    # Log completo del error
+    logger.critical(
+        f"Unexpected error: {str(exc)}",
+        extra={
+            "error_type": type(exc).__name__,
+            "error_message": str(exc),
+            "traceback": traceback.format_exc(),
+            "request_id": request_id,
+            "path": str(request.url.path),
+            "method": request.method
+        }
+    )
+    
+    # Respuesta genérica para el usuario
+    error_response = {
+        "error": {
+            "code": "INTERNAL_ERROR",
+            "message": "Ha ocurrido un error interno del servidor",
+            "details": {
+                "request_id": request_id
+            },
+            "timestamp": datetime.utcnow().isoformat(),
+            "path": str(request.url.path)
+        }
+    }
+    
+    return JSONResponse(
+        status_code=500,
+        content=error_response
+    )
+```
+
+#### 3. **Decoradores para Manejo de Errores**
+
+```python
+# decorators/error_handling.py
+from functools import wraps
+from typing import Callable, Type, Union, List
+import asyncio
+from sqlalchemy.exc import SQLAlchemyError
+from redis.exceptions import RedisError
+from ldap3.core.exceptions import LDAPException
+
+def handle_database_errors(func: Callable):
+    """Decorador para manejar errores de base de datos"""
+    @wraps(func)
+    async def wrapper(*args, **kwargs):
+        try:
+            if asyncio.iscoroutinefunction(func):
+                return await func(*args, **kwargs)
+            return func(*args, **kwargs)
+        except SQLAlchemyError as e:
+            logger.error(f"Database error in {func.__name__}: {str(e)}")
+            raise ExternalServiceError(
+                "Error en la base de datos",
+                ErrorCode.DATABASE_ERROR,
+                "postgresql",
+                {"original_error": str(e)}
+            )
+    return wrapper
+
+def handle_redis_errors(func: Callable):
+    """Decorador para manejar errores de Redis"""
+    @wraps(func)
+    async def wrapper(*args, **kwargs):
+        try:
+            if asyncio.iscoroutinefunction(func):
+                return await func(*args, **kwargs)
+            return func(*args, **kwargs)
+        except RedisError as e:
+            logger.error(f"Redis error in {func.__name__}: {str(e)}")
+            raise ExternalServiceError(
+                "Error en el servicio de caché",
+                ErrorCode.REDIS_ERROR,
+                "redis",
+                {"original_error": str(e)}
+            )
+    return wrapper
+
+def handle_ldap_errors(func: Callable):
+    """Decorador para manejar errores de LDAP"""
+    @wraps(func)
+    async def wrapper(*args, **kwargs):
+        try:
+            if asyncio.iscoroutinefunction(func):
+                return await func(*args, **kwargs)
+            return func(*args, **kwargs)
+        except LDAPException as e:
+            logger.error(f"LDAP error in {func.__name__}: {str(e)}")
+            raise ExternalServiceError(
+                "Error en el servicio de autenticación LDAP",
+                ErrorCode.LDAP_CONNECTION_ERROR,
+                "ldap",
+                {"original_error": str(e)}
+            )
+    return wrapper
+
+def retry_on_failure(max_retries: int = 3, delay: float = 1.0, backoff: float = 2.0):
+    """Decorador para reintentar operaciones que fallan"""
+    def decorator(func: Callable):
+        @wraps(func)
+        async def wrapper(*args, **kwargs):
+            last_exception = None
+            current_delay = delay
+            
+            for attempt in range(max_retries + 1):
+                try:
+                    if asyncio.iscoroutinefunction(func):
+                        return await func(*args, **kwargs)
+                    return func(*args, **kwargs)
+                except (ExternalServiceError, ConnectionError) as e:
+                    last_exception = e
+                    if attempt < max_retries:
+                        logger.warning(
+                            f"Attempt {attempt + 1} failed for {func.__name__}, retrying in {current_delay}s",
+                            extra={"error": str(e), "attempt": attempt + 1}
+                        )
+                        await asyncio.sleep(current_delay)
+                        current_delay *= backoff
+                    else:
+                        logger.error(
+                            f"All {max_retries + 1} attempts failed for {func.__name__}",
+                            extra={"error": str(e)}
+                        )
+                        raise last_exception
+            
+            raise last_exception
+        return wrapper
+    return decorator
+```
+
+#### 4. **Manejo de Errores en el Frontend (React)**
+
+```javascript
+// utils/errorHandler.js
+import toast from 'react-hot-toast'
+
+export class ApiError extends Error {
+  constructor(response, data) {
+    super(data?.error?.message || 'Error desconocido')
+    this.name = 'ApiError'
+    this.status = response.status
+    this.code = data?.error?.code
+    this.details = data?.error?.details
+    this.requestId = data?.error?.request_id
+    this.timestamp = data?.error?.timestamp
+  }
+}
+
+export const errorMessages = {
+  // Errores de Autenticación
+  AUTH_INVALID_CREDENTIALS: 'Credenciales incorrectas',
+  AUTH_USER_PENDING: 'Tu cuenta está pendiente de aprobación',
+  AUTH_USER_BLOCKED: 'Tu cuenta ha sido bloqueada',
+  AUTH_TOKEN_EXPIRED: 'Tu sesión ha expirado, por favor inicia sesión nuevamente',
+  AUTH_TOKEN_INVALID: 'Sesión inválida, por favor inicia sesión nuevamente',
+  
+  // Errores de Validación
+  VALIDATION_ERROR: 'Los datos proporcionados no son válidos',
+  VALIDATION_EMAIL_INVALID: 'El email debe pertenecer al dominio @tlajomulco.gob.mx',
+  VALIDATION_PHONE_INVALID: 'El teléfono debe tener 10 dígitos',
+  
+  // Errores de Permisos
+  PERMISSION_DENIED: 'No tienes permisos para realizar esta acción',
+  INSUFFICIENT_PRIVILEGES: 'Privilegios insuficientes',
+  
+  // Errores de Recursos
+  RESOURCE_NOT_FOUND: 'El recurso solicitado no fue encontrado',
+  RESOURCE_CONFLICT: 'El recurso ya existe',
+  
+  // Errores de Sistema
+  INTERNAL_ERROR: 'Error interno del servidor',
+  SERVICE_UNAVAILABLE: 'Servicio no disponible temporalmente',
+  RATE_LIMIT_EXCEEDED: 'Demasiadas solicitudes, intenta más tarde',
+  
+  // Errores de Servicios
+  LDAP_CONNECTION_ERROR: 'Error de conexión con el servicio de autenticación',
+  DATABASE_ERROR: 'Error en la base de datos',
+  REDIS_ERROR: 'Error en el servicio de caché'
+}
+
+export const handleApiError = (error) => {
+  if (error instanceof ApiError) {
+    const message = errorMessages[error.code] || error.message
+    
+    // Diferentes tipos de notificación según la severidad
+    switch (error.status) {
+      case 400:
+      case 422:
+        toast.error(message, { duration: 5000 })
+        break
+      case 401:
+        toast.error(message)
+        // Redirigir al login si es necesario
+        if (error.code === 'AUTH_TOKEN_EXPIRED') {
+          window.location.href = '/login'
+        }
+        break
+      case 403:
+        toast.error(message, { duration: 6000 })
+        break
+      case 404:
+        toast.error(message)
+        break
+      case 409:
+        toast.error(message)
+        break
+      case 429:
+        toast.error(message, { duration: 8000 })
+        break
+      case 500:
+      case 503:
+        toast.error(message)
+        // Log para debugging
+        console.error('Server Error:', {
+          code: error.code,
+          requestId: error.requestId,
+          timestamp: error.timestamp,
+          details: error.details
+        })
+        break
+      default:
+        toast.error('Error desconocido')
+    }
+    
+    return error
+  }
+  
+  // Error de red o desconocido
+  toast.error('Error de conexión')
+  console.error('Network Error:', error)
+  return error
+}
+
+// Hook personalizado para manejo de errores
+export const useErrorHandler = () => {
+  const handleError = useCallback((error) => {
+    return handleApiError(error)
+  }, [])
+  
+  return { handleError }
+}
+```
+
+#### 5. **Interceptor de Axios para Manejo de Errores**
+
+```javascript
+// services/api.js
+import axios from 'axios'
+import { ApiError, handleApiError } from '../utils/errorHandler'
+
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL,
+  timeout: 30000,
+})
+
+// Interceptor de respuesta para manejo de errores
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response) {
+      // Error con respuesta del servidor
+      const apiError = new ApiError(error.response, error.response.data)
+      handleApiError(apiError)
+      return Promise.reject(apiError)
+    } else if (error.request) {
+      // Error de red
+      const networkError = new Error('Error de conexión con el servidor')
+      handleApiError(networkError)
+      return Promise.reject(networkError)
+    } else {
+      // Error desconocido
+      handleApiError(error)
+      return Promise.reject(error)
+    }
+  }
+)
+
+export default api
+```
+
+### Logging de Errores Avanzado
+
+```python
+# logging/error_logger.py
+import logging
+import json
+from datetime import datetime
+from typing import Dict, Any, Optional
+
+class ErrorLogger:
+    def __init__(self, logger_name: str = 'seele.errors'):
+        self.logger = logging.getLogger(logger_name)
+    
+    def log_error(
+        self,
+        error: Exception,
+        context: Optional[Dict[str, Any]] = None,
+        user_id: Optional[str] = None,
+        request_id: Optional[str] = None,
+        endpoint: Optional[str] = None
+    ):
+        """Log estructurado de errores"""
+        
+        error_data = {
+            'timestamp': datetime.utcnow().isoformat(),
+            'error_type': type(error).__name__,
+            'error_message': str(error),
+            'context': context or {},
+        }
+        
+        if user_id:
+            error_data['user_id'] = user_id
+        if request_id:
+            error_data['request_id'] = request_id
+        if endpoint:
+            error_data['endpoint'] = endpoint
+            
+        if isinstance(error, BaseSeeleException):
+            error_data.update({
+                'error_code': error.error_code.value,
+                'status_code': error.status_code,
+                'details': error.details
+            })
+        
+        self.logger.error(json.dumps(error_data))
+    
+    def log_warning(
+        self,
+        message: str,
+        context: Optional[Dict[str, Any]] = None
+    ):
+        """Log de advertencias"""
+        warning_data = {
+            'timestamp': datetime.utcnow().isoformat(),
+            'level': 'WARNING',
+            'message': message,
+            'context': context or {}
+        }
+        
+        self.logger.warning(json.dumps(warning_data))
+
+# Instancia global
+error_logger = ErrorLogger()
+```
+
+Database:
+    - PostgreSQL como base de datos principal con esquema relacional
+    - Timezone configurado: America/Mexico_City
+    - Esquema de tablas principales:
+        
+        1. **users** (Usuarios del sistema - creados automáticamente por login LDAP)
+            - id: UUID PRIMARY KEY
+            - username: VARCHAR(100) UNIQUE NOT NULL (desde LDAP)
+            - email: VARCHAR(255) UNIQUE (validado dominio tlajomulco.gob.mx)
+            - phone: VARCHAR(10) (formato: 10 dígitos)
+            - full_name: VARCHAR(255) NOT NULL
+            - ldap_dn: TEXT (Distinguished Name de LDAP)
+            - is_pending: BOOLEAN DEFAULT true (requiere autorización admin)
+            - is_blocked: BOOLEAN DEFAULT false (solo admin puede bloquear)
+            - is_active: BOOLEAN DEFAULT true
+            - first_login: TIMESTAMP WITH TIME ZONE (primer login LDAP exitoso)
+            - last_login: TIMESTAMP WITH TIME ZONE
+            - created_at: TIMESTAMP WITH TIME ZONE DEFAULT NOW() (auto al login LDAP)
+            - updated_at: TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+            - updated_by: UUID REFERENCES users(id) (solo para cambios admin)
+        
+        2. **roles** (Roles/Plantillas del sistema)
+            - id: UUID PRIMARY KEY
+            - name: VARCHAR(100) UNIQUE NOT NULL
+            - description: TEXT
+            - is_system_role: BOOLEAN DEFAULT false
+            - is_active: BOOLEAN DEFAULT true
+            - created_at: TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+            - updated_at: TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+            - created_by: UUID REFERENCES users(id)
+            - updated_by: UUID REFERENCES users(id)
+        
+        3. **permissions** (Permisos del sistema)
+            - id: UUID PRIMARY KEY
+            - resource: VARCHAR(100) NOT NULL (dashboard, servers, users, config)
+            - action: VARCHAR(50) NOT NULL (list, create, read, update, delete)
+            - description: TEXT
+            - is_active: BOOLEAN DEFAULT true
+            - created_at: TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+        
+        4. **user_roles** (Relación usuarios-roles)
+            - id: UUID PRIMARY KEY
+            - user_id: UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE
+            - role_id: UUID NOT NULL REFERENCES roles(id) ON DELETE CASCADE
+            - assigned_at: TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+            - assigned_by: UUID REFERENCES users(id)
+            - UNIQUE(user_id, role_id)
+        
+        5. **role_permissions** (Relación roles-permisos)
+            - id: UUID PRIMARY KEY
+            - role_id: UUID NOT NULL REFERENCES roles(id) ON DELETE CASCADE
+            - permission_id: UUID NOT NULL REFERENCES permissions(id) ON DELETE CASCADE
+            - granted_at: TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+            - granted_by: UUID REFERENCES users(id)
+            - UNIQUE(role_id, permission_id)
+        
+        6. **servers** (Servidores gestionados)
+            - id: UUID PRIMARY KEY
+            - name: VARCHAR(255) NOT NULL
+            - hostname: VARCHAR(255) UNIQUE NOT NULL
+            - ip_address: INET
+            - description: TEXT
+            - server_type: VARCHAR(50) (web, database, application, etc.)
+            - operating_system: VARCHAR(100)
+            - status: VARCHAR(20) DEFAULT 'active' (active, inactive, maintenance)
+            - environment: VARCHAR(20) (production, staging, development)
+            - location: VARCHAR(255)
+            - is_active: BOOLEAN DEFAULT true
+            - created_at: TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+            - updated_at: TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+            - created_by: UUID REFERENCES users(id)
+            - updated_by: UUID REFERENCES users(id)
+        
+        7. **system_configurations** (Configuraciones del sistema)
+            - id: UUID PRIMARY KEY
+            - section: VARCHAR(100) NOT NULL (smtp, ldap, general, security)
+            - key: VARCHAR(100) NOT NULL
+            - value: TEXT
+            - data_type: VARCHAR(20) DEFAULT 'string' (string, number, boolean, json)
+            - description: TEXT
+            - is_encrypted: BOOLEAN DEFAULT false
+            - is_active: BOOLEAN DEFAULT true
+            - created_at: TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+            - updated_at: TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+            - updated_by: UUID REFERENCES users(id)
+            - UNIQUE(section, key)
+        
+        8. **audit_logs** (Logs de auditoría)
+            - id: UUID PRIMARY KEY
+            - user_id: UUID REFERENCES users(id)
+            - action: VARCHAR(100) NOT NULL
+            - resource_type: VARCHAR(100) (users, servers, roles, etc.)
+            - resource_id: UUID
+            - old_values: JSONB
+            - new_values: JSONB
+            - ip_address: INET
+            - user_agent: TEXT
+            - timestamp: TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+        
+        9. **user_sessions** (Sesiones de usuario)
+            - id: UUID PRIMARY KEY
+            - user_id: UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE
+            - session_token: VARCHAR(255) UNIQUE NOT NULL
+            - refresh_token: VARCHAR(255) UNIQUE NOT NULL
+            - ip_address: INET
+            - user_agent: TEXT
+            - expires_at: TIMESTAMP WITH TIME ZONE NOT NULL
+            - is_active: BOOLEAN DEFAULT true
+            - created_at: TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+            - last_activity: TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    
+    - Índices para optimización:
+        - users: idx_users_username, idx_users_email, idx_users_ldap_dn
+        - servers: idx_servers_hostname, idx_servers_ip, idx_servers_status
+        - audit_logs: idx_audit_user_id, idx_audit_timestamp, idx_audit_resource
+        - user_sessions: idx_sessions_user_id, idx_sessions_expires_at
+        - system_configurations: idx_config_section_key
+    
+    - Triggers automáticos:
+        - updated_at: Actualización automática en todas las tablas principales
+        - audit_trigger: Registro automático en audit_logs para cambios críticos
+    
+    - Datos iniciales (seeds):
+        - Roles del sistema: Super Usuario, Administrador, Soporte, Usuario
+        - Permisos básicos para cada endpoint y acción
+        - Configuraciones por defecto del sistema
+    
+    - Estrategia de migraciones:
+        - Usar Alembic para control de versiones de esquema
+        - Migraciones incrementales con rollback
+        - Scripts de datos iniciales separados
+        - Backup automático antes de migraciones en producción
+
+Cache:
+    - Redis será utilizado como sistema de caché distribuido y almacén de sesiones
+    - Estrategias de caché implementadas:
+        - Session Storage: Almacenamiento de sesiones JWT y datos de usuario autenticado
+            - TTL: Igual al tiempo de expiración del refresh token (7 días por defecto)
+            - Keys: session:{user_id}:{session_id}
+        - Query Caching: Caché de consultas frecuentes para optimizar rendimiento
+            - TTL: 5-15 minutos dependiendo del tipo de datos
+            - Keys: query:{endpoint}:{hash_params}
+            - Casos de uso: listados de servidores, usuarios, configuraciones
+        - Rate Limiting: Control de límites de peticiones por usuario/IP
+            - TTL: 1 hora para ventanas deslizantes
+            - Keys: rate_limit:{type}:{identifier}:{window}
+        - LDAP Cache: Caché de información de usuarios LDAP para reducir consultas
+            - TTL: 30 minutos
+            - Keys: ldap_user:{username}
+        - Configuration Cache: Caché de configuraciones del sistema
+            - TTL: 1 hora o invalidación manual
+            - Keys: config:{section}:{key}
+    - Convenciones de nomenclatura de llaves:
+        - Formato: {namespace}:{entity}:{identifier}[:{sub_key}]
+        - Namespaces: session, query, rate_limit, ldap_user, config, temp
+        - Usar separadores ':' para jerarquía
+        - Incluir versión en keys críticas: {namespace}:v1:{entity}
+    - Estrategias de invalidación:
+        - Manual: Para configuraciones críticas
+        - Por eventos: Cuando se modifican datos relacionados
+        - Por TTL: Para datos temporales y consultas
+    - Configuración de conexión:
+        - Pool de conexiones: 10-20 conexiones concurrentes
+        - Timeout de conexión: 5 segundos
+        - Retry automático: 3 intentos con backoff exponencial
+        - Serialización: JSON para objetos complejos, string para valores simples
+
+Seguridad:
+    - Implementación de múltiples capas de seguridad para proteger el sistema
+    - Autenticación robusta con LDAP + JWT + Refresh Tokens
+    - Control de acceso basado en roles (RBAC) granular
+    - Auditoría completa de todas las acciones del sistema
+    
+    Rate Limiting:
+        - Límites por IP: 100 requests/minuto para endpoints públicos
+        - Límites por usuario autenticado: 1000 requests/minuto
+        - Límites específicos por endpoint:
+            - /api/v1/auth/login: 5 intentos/minuto por IP
+            - /api/v1/auth/refresh: 10 requests/minuto por usuario
+            - /api/v1/servers: 200 requests/minuto por usuario
+            - /api/v1/users: 100 requests/minuto por usuario
+        - Implementación con Redis y sliding window
+        - Headers de respuesta con límites restantes
+        - Bloqueo temporal progresivo por abuso
+    
+    CORS (Cross-Origin Resource Sharing):
+        - Configuración restrictiva por defecto
+        - Origins permitidos: Solo FRONTEND_URL configurado
+        - Métodos permitidos: GET, POST, PUT, DELETE, OPTIONS
+        - Headers permitidos: Authorization, Content-Type, X-Requested-With
+        - Credentials: true para cookies de sesión
+        - Max Age: 86400 segundos (24 horas)
+        - Configuración diferente para desarrollo vs producción
+    
+    Validación de Entrada:
+        - Validación estricta en todos los endpoints
+        - Sanitización de datos de entrada
+        - Validación de tipos de datos (Pydantic models)
+        - Límites de tamaño para uploads (10MB por defecto)
+        - Validación de formatos de archivo permitidos
+        - Escape de caracteres especiales en outputs
+        - Validación de rangos numéricos y longitudes de string
+    
+    Prevención de Inyección SQL:
+        - Uso exclusivo de SQLAlchemy ORM
+        - Prepared statements para todas las consultas
+        - Validación de parámetros antes de consultas
+        - Escape automático de caracteres especiales
+        - Prohibición de SQL dinámico sin validación
+    
+    Seguridad de Autenticación:
+        - Tokens JWT con expiración corta (30 minutos)
+        - Refresh tokens con rotación automática
+        - Invalidación de tokens en logout
+        - Detección de tokens comprometidos
+        - Bloqueo de cuentas por intentos fallidos
+        - Validación de fortaleza de credenciales LDAP
+    
+    Encriptación y Hashing:
+        - Configuraciones sensibles encriptadas en BD
+        - Secrets rotados periódicamente
+        - Hashing seguro para tokens de sesión
+        - Comunicación HTTPS obligatoria en producción
+        - Certificados SSL/TLS válidos
+    
+    Auditoría y Logging:
+        - Registro completo en tabla audit_logs
+        - Logs de seguridad separados
+        - Monitoreo de patrones sospechosos
+        - Alertas automáticas por actividad anómala
+        - Retención de logs por 1 año mínimo
+        - Logs estructurados en formato JSON
+    
+    Headers de Seguridad:
+        - X-Content-Type-Options: nosniff
+        - X-Frame-Options: DENY
+        - X-XSS-Protection: 1; mode=block
+        - Strict-Transport-Security: max-age=31536000
+        - Content-Security-Policy: configuración restrictiva
+        - Referrer-Policy: strict-origin-when-cross-origin
+
+## 🔧 Configuración de Variables de Entorno
+
+Archivo `.env` con estructura estandarizada y ejemplos:
+
+### Configuración del Sistema
+```bash
+# Información básica del sistema
+SYSTEM_TITLE="Seele - Sistema de Gestión de Recursos"
+SYSTEM_DESCRIPTION="Sistema integral para la gestión de servidores y recursos de TI"
+APP_ENV=development  # development | staging | production
+TIMEZONE=America/Mexico_City
+
+# Configuración del servidor
+APP_HOST=0.0.0.0
+APP_PORT=8000
+BACKEND_HOST=localhost
+BACKEND_PORT=8000
+BACKEND_WORKERS=4
+
+# Frontend y CORS
+FRONTEND_URL=http://localhost:3000
+CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+```
+
+### Base de Datos PostgreSQL
+```bash
+# Configuración de PostgreSQL
+DATABASE_HOST=localhost
+DATABASE_PORT=5432
+DATABASE_NAME=seele_db
+DATABASE_USER=seele_user
+DATABASE_PASSWORD=secure_password_here
+```
+
+### Redis Cache
+```bash
+# Configuración de Redis
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_DB=0
+REDIS_PASSWORD=  # Opcional, dejar vacío si no se usa
+```
+
+### Autenticación JWT
+```bash
+# Configuración JWT (generar clave segura)
+JWT_SECRET_KEY=your-super-secret-jwt-key-min-32-chars
+JWT_ALGORITHM=HS256
+JWT_ACCESS_TOKEN_EXPIRE_MINUTES=30
+JWT_REFRESH_TOKEN_EXPIRE_DAYS=7
+```
+
+### Configuración LDAP
+```bash
+# Servidor LDAP del Municipio
+LDAP_HOST=leo.municipio.tlajomulco.gob.mx
+LDAP_PORT=389
+LDAP_BASE_DN=dc=municipio,dc=tlajomulco,dc=gob,dc=mx
+LDAP_BIND_FORMAT=MUNICIPIO\\{username}
+LDAP_START_TLS=false
+LDAP_USE_SSL=false
+LDAP_TIMEOUT=10
+LDAP_MAX_RETRIES=3
+LDAP_DEBUG=true  # Solo en desarrollo
+```
+
+### Configuración SMTP
+```bash
+# Servidor de correo (configurar cuando esté disponible)
+SMTP_HOST=smtp.tlajomulco.gob.mx
+SMTP_PORT=587
+SMTP_USER=seele@tlajomulco.gob.mx
+SMTP_PASSWORD=smtp_password_here
+SMTP_FROM_EMAIL=seele@tlajomulco.gob.mx
+SMTP_FROM_NAME="Sistema Seele"
+SMTP_USE_TLS=true
+```
+
+### Logging y Archivos
+```bash
+# Configuración de logs
+LOG_FILE=logs/seele.log
+LOG_LEVEL=INFO  # DEBUG | INFO | WARNING | ERROR | CRITICAL
+LOG_MAX_SIZE=10MB
+LOG_BACKUP_COUNT=5
+
+# Configuración de uploads
+UPLOAD_MAX_SIZE=10485760  # 10MB en bytes
+UPLOAD_ALLOWED_EXTENSIONS=jpg,jpeg,png,pdf,doc,docx,xlsx,txt
+```
+
+### Ejemplo de archivo .env completo
+```bash
+# Sistema
+SYSTEM_TITLE="Seele - Sistema de Gestión de Recursos"
+SYSTEM_DESCRIPTION="Sistema integral para la gestión de servidores y recursos de TI"
+APP_ENV=development
+TIMEZONE=America/Mexico_City
+APP_HOST=0.0.0.0
+APP_PORT=8000
+FRONTEND_URL=http://localhost:3000
+CORS_ORIGINS=http://localhost:3000
+
+# Base de datos
+DATABASE_HOST=localhost
+DATABASE_PORT=5432
+DATABASE_NAME=seele_db
+DATABASE_USER=seele_user
+DATABASE_PASSWORD=533le48aX@s.
+
+# Redis
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_DB=0
+REDIS_PASSWORD=
+
+# JWT
+JWT_SECRET_KEY=your-super-secret-jwt-key-min-32-chars
+JWT_ALGORITHM=HS256
+JWT_ACCESS_TOKEN_EXPIRE_MINUTES=30
+JWT_REFRESH_TOKEN_EXPIRE_DAYS=7
+
+# LDAP
+LDAP_HOST=leo.municipio.tlajomulco.gob.mx
+LDAP_PORT=389
+LDAP_BASE_DN=dc=municipio,dc=tlajomulco,dc=gob,dc=mx
+LDAP_BIND_FORMAT=MUNICIPIO\\{username}
+LDAP_START_TLS=false
+LDAP_USE_SSL=false
+LDAP_TIMEOUT=10
+LDAP_MAX_RETRIES=3
+LDAP_DEBUG=true
+
+# SMTP (opcional)
+SMTP_HOST=smtp.tlajomulco.gob.mx
+SMTP_PORT=587
+SMTP_USER=seele@tlajomulco.gob.mx
+SMTP_PASSWORD=smtp_password_here
+SMTP_FROM_EMAIL=seele@tlajomulco.gob.mx
+SMTP_FROM_NAME="Sistema Seele"
+SMTP_USE_TLS=true
+
+# Logging
+LOG_FILE=logs/seele.log
+LOG_LEVEL=INFO
+LOG_MAX_SIZE=10MB
+LOG_BACKUP_COUNT=5
+
+# Uploads
+UPLOAD_MAX_SIZE=10485760
+UPLOAD_ALLOWED_EXTENSIONS=jpg,jpeg,png,pdf,doc,docx,xlsx,txt
+```
